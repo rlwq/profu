@@ -59,7 +59,7 @@ checks the records and fills the exam tables of `profu.db` (SQLite, not in git).
 
 ## Grading
 
-The model gets the task, the official marking scheme and the answer, and gives points for every step. Code adds them up. In maths code also compares the final answer, so a wrong number cannot get all the points (`npm run eval:final`). For spelling in Romanian the model only writes the text without mistakes, and code compares the two and counts. `npm run eval:grade -- <model>` compares the points with ours on 34 answers.
+The model gets the task, the official marking scheme and the answer, and gives points for every step. Code adds them up. In maths code also compares the final answer, so a wrong number cannot get all the points (`npm run eval:final`). For spelling in Romanian the model only writes the text without mistakes, and code compares the two and counts. `npm run eval:grade -- <model>` compares the points with ours on 42 answers: Apertus 70B gives the same total on 33 of them and is within one point on 38. The answers are ours, not real pupils', and the prompt was tuned on them.
 
 ## Textbooks
 

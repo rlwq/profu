@@ -6,9 +6,13 @@ import { MATH } from "../data/math.ts";
 import { ROM } from "../data/rom.ts";
 import type { GradeTask } from "../lib/grade.ts";
 import { gradeByModel } from "../lib/grade.ts";
-import { SOLUTIONS } from "./solutions.ts";
+import { SOLUTIONS as ALL } from "./solutions.ts";
 
-const models = process.argv.slice(2).length ? process.argv.slice(2) : [process.env.MODEL_NAME!];
+// "--only rom,hist" leaves the other subjects out.
+const args = process.argv.slice(2), at = args.indexOf("--only");
+const only = at < 0 ? undefined : args.splice(at, 2)[1].split(",");
+const models = args.length ? args : [process.env.MODEL_NAME!];
+const SOLUTIONS = ALL.filter((s) => !only || only.includes(s.subject ?? "math"));
 const exams = { math: MATH, rom: ROM, hist: HIST };
 const taskOf = ({ subject = "math", task }: (typeof SOLUTIONS)[number]): GradeTask => {
   const exam = exams[subject].find((e) => e.year === 2026)!;

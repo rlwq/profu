@@ -27,6 +27,7 @@ const VERDICTS = {
   wrong: "\nИтоговый ответ ученика неверный, это проверила программа. Найди первую ошибку: шаги до неё засчитай, последний шаг не засчитывай.\n",
 };
 const verdict = (task: GradeTask, solution: string) => {
+  if (task.open) return `\nПрограмма посчитала: предложений в ответе ${solution.split(/[.!?…]+(?:\s|$)|\n+/).filter((s) => /\p{L}{2}/u.test(s)).length}.\n`;
   const final = !task.open && checkFinal(task.answer, solution);
   return final ? VERDICTS[final] : "";
 };
@@ -46,7 +47,7 @@ export const gradePrompt = (task: GradeTask, solution: string) => `Провер�
 Барем:
 ${task.open ? "Пример ответа" : "Верный ответ"}: ${task.answer}
 ${task.steps.map((s, i) => `Шаг ${i + 1} (${s.points} б.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nПримечание: ${task.note}` : ""}
-${task.open ? "Пример неполный: другой верный ответ тоже получает все баллы, а неверный или не по теме не получает ничего." : "Любой верный способ решения получает все баллы."} Баллы только целые.
+${task.open ? "В примере через точку с запятой перечислены разные варианты, ученику хватит одного. Другой верный ответ тоже получает все баллы, а неверный или не по теме не получает ничего. Короткий, но верный ответ получает все баллы шага: не требуй того, чего нет в задании и в бареме. За то, чего ученик не написал, ставь 0: если нужны три пункта, а есть один, то два остальных шага получают 0, и один и тот же пункт не считай дважды. Ошибки в языке не снижают баллы." : "Любой верный способ решения получает все баллы."} Баллы только целые.
 
 Решение ученика:
 ${solution.trim()}
@@ -60,6 +61,20 @@ const cleanComment = (text: string) => text
   .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
   .replace(/^[\s*|]*(?:комментарий:)?[\s*]*|[\s*|]+$/giu, "");
 
+const letters = (text: string) => ` ${text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, " ")} `;
+
+/** Every step is "old form → new form", so code can see which of them the pupil changed. */
+export function gradeChanges(task: GradeTask, solution: string): Grade | undefined {
+  const pairs = task.steps.map((s) => s.text.split(" → "));
+  if (!pairs.every((p) => p.length === 2)) return;
+  const given = letters(solution);
+  const steps = task.steps.map(({ points: max, text }, i) => {
+    const ok = given.includes(letters(pairs[i][1])) && !given.includes(letters(pairs[i][0]));
+    return { points: ok ? max : 0, max, text, why: ok ? "" : `Нужно «${pairs[i][1]}».` };
+  });
+  return { points: steps.reduce((n, s) => n + s.points, 0), steps };
+}
+
 /** Returns nothing if the points for some step cannot be read, so that we never guess them. */
 export function readGrade(raw: string, task: GradeTask): Grade | undefined {
   const steps: StepResult[] = [];
@@ -72,6 +87,8 @@ export function readGrade(raw: string, task: GradeTask): Grade | undefined {
 }
 
 export async function gradeByModel(task: GradeTask, solution: string, signal: AbortSignal, model?: string): Promise<{ grade?: Grade; raw: string }> {
+  const changed = gradeChanges(task, solution);
+  if (changed) return { grade: changed, raw: "" };
   const messages: ChatMessage[] = [{ role: "user", content: gradePrompt(task, solution) }];
   const ask = async () => {
     const res = await callModel({ ...(model && { model }), temperature: 0, max_tokens: 2000, messages }, signal);
@@ -105,7 +122,7 @@ ${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Шаг ${i + 1} | объя
 
 /** Replaces the comments of the steps that lost points. The points stay as they are. */
 export async function explainLost(task: GradeTask, solution: string, grade: Grade, signal: AbortSignal, model?: string): Promise<Grade> {
-  if (grade.points === task.points) return grade;
+  if (grade.points === task.points || gradeChanges(task, solution)) return grade;
   const res = await callModel({
     ...(model && { model }), temperature: 0, max_tokens: 900,
     messages: [{ role: "user", content: explainPrompt(task, solution, grade) }],

@@ -36,4 +36,12 @@ export const SOLUTIONS: { subject?: "math" | "rom" | "hist"; task: number; name:
   { subject: "hist", task: 8, name: "вторая без объяснения", steps: [2, 1], solution: "1. Добиться международного признания объединения 1918 года, чтобы другие страны согласились, что Бессарабия, Буковина и Трансильвания часть Румынии.\n2. Установить границы." },
   { subject: "hist", task: 10, name: "один аргумент", steps: [1, 2, 0], solution: "Ион Брэтиану. Он возглавлял румынскую делегацию на Парижской мирной конференции и требовал признать границы, обещанные договором 1916 года." },
   { subject: "hist", task: 10, name: "не та личность", steps: [0, 0, 0], solution: "Сталин. Он был сильный. Он победил в войне." },
+  { subject: "hist", task: 5, name: "всё верно", steps: [1], solution: "Парижская мирная конференция" },
+  { subject: "rom", task: 5, name: "два предложения из трёх", steps: [1, 1, 0], solution: "Proprietarul este bun, pentru că a plătit mai mult. El este un tată iubitor, fiindcă s-a speriat pentru copii." },
+  { subject: "rom", task: 5, name: "без аргументов", steps: [0, 0, 0], solution: "Proprietarul are o barcă. Barca este roșie. El are copii." },
+  { subject: "rom", task: 6, name: "всё верно", steps: [1, 1], solution: "O faptă mică poate salva o viață. Oamenii buni sunt recunoscători pentru ajutor." },
+  { subject: "rom", task: 10, name: "короткое эссе", steps: [1, 1, 1, 2, 0], solution: "Învățătura este pentru mine o lumină, pentru că ne ajută să înțelegem lumea. Bunica mea a învățat toată viața și toți o respectă. În concluzie, învățătura este o comoară care nu se pierde." },
+  { subject: "hist", task: 6, name: "не по теме", steps: [0], solution: "Договор это когда двое поссорились." },
+  { subject: "hist", task: 8, name: "одна цель", steps: [2, 0], solution: "Румыния хотела, чтобы великие державы признали объединение 1918 года, потому что без этого соседи могли оспорить новые границы." },
+  { subject: "hist", task: 7, name: "всё верно", steps: [1, 1], solution: "Сен-Жерменский договор с Австрией и Трианонский с Венгрией" },
 ];
