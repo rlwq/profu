@@ -20,7 +20,13 @@ export async function POST(request: Request) {
   }
 
   const answers = [];
+  const wrote = (task: (typeof tasks)[number]) => (Array.isArray(given[task.number]) ? given[task.number] : []).filter(short).join("\n").trim();
   for (const task of tasks) {
+    if (task.whole) {
+      const all = tasks.filter((t) => !t.whole).map(wrote).filter(Boolean).join("\n\n");
+      answers.push({ number: task.number, solution: all, grade: all ? undefined : gradeEmpty(task) });
+      continue;
+    }
     const parts: unknown[] = Array.isArray(given[task.number]) ? given[task.number] : [];
     if (!parts.every(short)) return Response.json({ error: `Слишком длинное решение в задании ${task.number}.` }, { status: 400 });
     if (task.blanks) {

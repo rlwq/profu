@@ -4,42 +4,47 @@
 
 Проект для хакатона, задача «Sovereign AI on a budget». План: полностью открытая модель, которая работает на своём железе и без интернета.
 
-## Что уже есть
+## Что умеет
 
-Кликабельный макет на Next.js. На вопросы в чате отвечает модель. Прогноз и план занятия написаны заранее, пробник ответы не проверяет, аккаунты ничего не сохраняют.
+1. Пробник по математике, румынскому или истории: настоящие экзамены 2024, 2025 и 2026 годов.
+2. Разбор: баллы за каждый шаг официального барема и объяснение, за что они сняты.
+3. План: темы по убыванию баллов, которые ученик может потерять.
+4. Чат по теме: ничего не сочиняет, показывает страницу государственного учебника.
+5. Тест по теме: задание с экзамена другого года. После него план пересчитывается.
+6. Прогресс. Аккаунтов нет: браузер помнит, какие пробники и тесты в нём сдали, а ответы лежат в базе приложения без имени.
 
 | Адрес | Экран |
 |---|---|
-| `/` | Главная |
-| `/exam` | Пробник по математике |
+| `/` | Главная и чат |
+| `/exam` | Пробник |
 | `/result/[id]` | Разбор пробника |
-| `/result/[id]/plan` | Прогноз и план |
-| `/chat` | Разбор ошибок |
-| `/login` | Аккаунт |
+| `/result/[id]/plan` | План |
+| `/test`, `/test/[id]` | Тест по теме и его разбор |
 | `/progress` | Мой прогресс |
 
 ## Запуск
 
-Нужен Node.js 20.9 или новее.
+Нужен Node.js 24 или новее и `pdftotext` (`brew install poppler`).
 
 ```bash
 npm install
 cp .env.example .env.local
+npm run seed
+npm run books
 npm run dev
 ```
 
-Откройте http://localhost:3000.
+`npm run seed` заполняет базу экзаменами, `npm run books` скачивает учебники и модель для поиска (это несколько минут). Откройте http://localhost:3000.
 
 ## Модель
 
-По умолчанию это [Apertus 8B](https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509), полностью открытая модель, через [Public AI](https://platform.publicai.co). Ключ создаётся там же и вписывается в `.env.local` как `MODEL_API_KEY`.
+Модель только проверяет решения. По умолчанию это Apertus 70B (`GRADE_MODEL_NAME`), полностью открытая модель, через [Public AI](https://platform.publicai.co). Ключ создаётся там же и вписывается в `.env.local` как `MODEL_API_KEY`. На домашнюю видеокарту она не влезает, модель поменьше для своего железа ещё предстоит подобрать. Поиск по учебникам уже работает локально.
 
-Подойдёт любой сервер с API в стиле OpenAI, в том числе свой на `llama.cpp`: поменяйте `MODEL_BASE_URL` и `MODEL_NAME`.
+Подойдёт любой сервер с API в стиле OpenAI, в том числе свой на `llama.cpp`: поменяйте `MODEL_BASE_URL`, `MODEL_NAME` и `GRADE_MODEL_NAME`.
 
 ## Источники
 
-- Названия тем: [программа экзамена по математике, ANCE](https://ance.gov.md/sites/default/files/09_programa_de_examen_matematica_ru.pdf) (файл 2022 года). Порядок тем и зависимости составлены нами, учитель их ещё не проверял.
-- Задания: упрощённый перевод экзамена 2026 года.
+- Задания и баремы: [ance.gov.md](https://ance.gov.md). Названия тем наши, учитель их ещё не проверял.
 - Учебники: [eduresurse.gov.md](https://www.eduresurse.gov.md).
 
 ## Exams
@@ -52,11 +57,15 @@ npm run seed
 
 checks the records and fills the exam tables of `profu.db` (SQLite, not in git). Needs Node 24 or newer.
 
+## Grading
+
+The model gets the task, the official marking scheme and the answer, and gives points for every step. Code adds them up. In maths code also compares the final answer, so a wrong number cannot get all the points (`npm run eval:final`). For spelling in Romanian the model only writes the text without mistakes, and code compares the two and counts. `npm run eval:grade -- <model>` compares the points with ours on 34 answers.
+
 ## Textbooks
 
-`npm run books` downloads the state math textbooks for grades 8 and 9, cuts them into chunks and loads the text into `profu.db` for search. It also cuts a picture of every chunk out of the page, because formulas fall apart as plain text. The search goes by words and by meaning. Meaning comes from [nomic-embed-text-v2-moe](https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe) (Apache 2.0), which runs inside the app; the script downloads it to `models/` (512 MB). It needs `pdftotext` (`brew install poppler`). The books and their text stay out of git.
+`npm run books` downloads the state textbooks for Russian-language schools (maths 8 and 9, history 9, Romanian 8 and 9), loads their text into `profu.db` for search and makes pictures of the pages. Maths pages are cut at the subheadings, the others stay whole. The search goes by words and by meaning. Meaning comes from [nomic-embed-text-v2-moe](https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe) (Apache 2.0), which runs inside the app; the script downloads it to `models/` (512 MB). The books and their text stay out of git. `npm run eval:books` checks the search on our questions.
 
-In the math chat the app does not explain anything itself: it finds the right piece of the textbook and shows it as it is printed, with a link to the page. `npm run eval:books` checks the search on our questions.
+The app does not explain anything itself: it finds the right page and shows it as it is printed, with a link.
 
 ## Tests on a topic
 

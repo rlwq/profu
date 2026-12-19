@@ -15,7 +15,7 @@ const { values } = parseArgs({ options: { db: { type: "string", default: "profu.
 // Headings use an old font, so their letters come out as Latin ones: "Ñôåðà" is "Сфера".
 const cyrillic = new TextDecoder("windows-1251");
 const decode = (text: string) => text.replace(/[¨¸À-ÿ]+/g, (s) => (/^[×÷]$/.test(s) ? s : cyrillic.decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))));
-const tidy = (text: string) => text.replace(/([а-яё])-\s+([а-яё])/g, "$1$2").replace(/\s+/g, " ").trim();
+const tidy = (text: string) => text.replace(/([а-яёa-zăâîșțşţ])[-\u00ad]\s+([а-яёa-zăâîșțşţ])/g, "$1$2").replace(/\s+/g, " ").trim();
 
 const EXERCISES = /^(?:Упражнения и задачи|Закрепляем знания|Итоговый тест|Формируем способности|Развиваем способности)/;
 const PART = /^\d\.\d\.(?:\d\.)?\s*[А-Я]/;
@@ -31,14 +31,15 @@ const entities: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '
 const textOf = (lines: Line[]) => tidy([...lines].sort((a, b) => a.order - b.order).map((l) => l.text).join("\n"));
 
 /** Lines of every page from top to bottom. */
-function readPages(file: string): Line[][] {
+function readPages(file: string, whole?: boolean): Line[][] {
   const html = execFileSync("pdftotext", ["-bbox-layout", "-enc", "UTF-8", file, "-"], { encoding: "utf8", maxBuffer: 256e6 });
   return html.split("<page ").slice(1).map((page) =>
     [...page.matchAll(/<line xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">(.*?)<\/line>/gs)]
       .map(([, top, bottom, words], order) => ({
         order, top: +top, bottom: +bottom,
-        text: decode([...words.matchAll(/>([^<\n]+)<\/word>/g)].map((w) => w[1]).join(" ").replace(/&\w+;/g, (e) => entities[e] ?? e)),
+        text: [...words.matchAll(/>([^<\n]+)<\/word>/g)].map((w) => w[1]).join(" ").replace(/&\w+;/g, (e) => entities[e] ?? e),
       }))
+      .map((l) => (whole ? l : { ...l, text: decode(l.text) }))
       .filter((l) => l.top > TOP && l.bottom < BOTTOM)
       .sort((a, b) => a.top - b.top));
 }
@@ -52,8 +53,17 @@ for (const book of BOOKS) {
     if (!res.ok || !res.headers.get("content-type")?.includes("pdf")) throw new Error(`${book.url}: ${res.status}`);
     writeFileSync(file, new Uint8Array(await res.arrayBuffer()));
   }
-  // Array index = the number printed on the page, because the PDF starts with the cover.
-  const pages = readPages(file);
+  // Array index = the number printed on the page. Page 0 is the last one before it, and it is never used.
+  const pages = [[], ...readPages(file, book.whole).slice(book.before)];
+  if (book.whole) {
+    for (let page = book.sections[0][0]; page <= book.last; page++) {
+      const section = book.sections.findLast(([p]) => p <= page)![1];
+      // The decorative font of the history headings has no letters in it, only random signs.
+      const text = tidy(pages[page].toSorted((a, b) => a.order - b.order).map((l) => l.text).filter((s) => !/[\u0300-\u036f]/.test(s)).join("\n"));
+      if (section && text.length > 400) chunks.push({ book: book.id, page, section, heading: "", text, top: 0, bottom: Infinity });
+    }
+    continue;
+  }
   let section = book.sections[0][1], exercise = false;
   for (let page = book.sections[0][0]; page <= book.last; page++) {
     const starts = book.sections.filter(([p]) => p === page).map(([, title]) => title);
@@ -107,13 +117,13 @@ let drawn = "";
 for (const [i, c] of chunks.entries()) {
   const name = `${c.book}-${c.page}`;
   if (drawn !== name) {
-    const n = String(c.page + 1);
+    const n = String(c.page + BOOKS.find((b) => b.id === c.book)!.before);
     execFileSync("pdftoppm", ["-r", String(DPI), "-f", n, "-l", n, "-singlefile", "-png", `data/books/${c.book}.pdf`, join(tmp, "page")]);
     drawn = name;
   }
   const page = sharp(await sharp(join(tmp, "page.png")).toBuffer());
   const { width, height } = await page.metadata();
-  const top = Math.max(0, px(c.top - 4)), bottom = Math.min(height, px(c.bottom - 3));
+  const top = Math.max(0, px(c.top - 4)), bottom = c.bottom === Infinity ? height : Math.min(height, px(c.bottom - 3));
   const strip = await page.extract({ left: 0, top, width, height: bottom - top }).toBuffer();
   const info = await sharp(strip).trim({ background: "#ffffff", threshold: 12 })
     .extend({ top: 16, bottom: 16, left: 16, right: 16, background: "#ffffff" }).webp({ quality: 85 }).toFile(`${PICTURES}/${i + 1}.webp`);
@@ -133,7 +143,7 @@ for (const [i, c] of chunks.entries()) {
 const db = new DatabaseSync(values.db);
 db.exec(`
   BEGIN;
-  DROP TABLE IF EXISTS book_pages; DROP TABLE IF EXISTS book_chunks; DROP TABLE IF EXISTS book_search; DROP TABLE IF EXISTS book_vectors;
+  DROP TABLE IF EXISTS book_vectors; DROP TABLE IF EXISTS book_chunks; DROP TABLE IF EXISTS book_search;
   CREATE TABLE book_chunks (id INTEGER PRIMARY KEY, book TEXT NOT NULL, page INTEGER NOT NULL, section TEXT NOT NULL, heading TEXT NOT NULL, text TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL);
   CREATE TABLE book_vectors (chunk_id INTEGER NOT NULL REFERENCES book_chunks(id), vector BLOB NOT NULL);
   CREATE VIRTUAL TABLE book_search USING fts5(section, heading, text);

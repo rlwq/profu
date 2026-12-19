@@ -19,7 +19,7 @@ const essay: Step[] = [
   s(4, "Volumul textului", "Integral: 4 p. pentru 8 enunțuri, 3 p. pentru 6-7 enunțuri."),
 ];
 const correctness = (note?: string): Task => ({
-  number: 11, topic: "Ortografie și punctuație", points: 7, text: "Corectitudine", answer: "Se apreciază corectitudinea exprimării în întreaga lucrare.",
+  number: 11, topic: "Ortografie și punctuație", points: 7, text: "Corectitudine", whole: true, answer: "Se apreciază corectitudinea exprimării în întreaga lucrare.",
   steps: [s(7, "Greșeli ortografice și de punctuație în întreaga lucrare", "0-3 greșeli: 7 p.; 4-7: 6 p.; 8-11: 5 p.; 12-15: 4 p.; 16-19: 3 p.; 20-23: 2 p.; 24-27: 1 p. Dacă elevul a realizat 50% din volumul indicat, i se acordă 50% din punctajul prevăzut pentru corectitudine.")],
   note,
 });

@@ -6,7 +6,7 @@ import type { Grade, StepResult } from "@/lib/grade";
 import { pointsWord } from "@/lib/plan";
 import { Rich } from "./Rich";
 
-type Task = { number: number; topic: string; points: number; text: string; image: string | null; caption: string | null; blanks?: string[]; solution: string; grade?: Grade; error?: string };
+type Task = { number: number; topic: string; points: number; text: string; image: string | null; caption: string | null; blanks?: string[]; whole: boolean; solution: string; grade?: Grade; error?: string };
 
 const AT_ONCE = 3;
 
@@ -90,7 +90,7 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
             </h2>
             <p><Rich>{t.text}</Rich></p>
             {test && t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? "Рисунок к задаче"} className="figure" />}
-            {t.blanks
+            {t.whole ? null : t.blanks
               ? <p className="answer">{t.blanks.map((label, i) => <span key={label}><Rich>{label}</Rich>: {t.solution.split("\n")[i] || "нет ответа"}</span>)}</p>
               : <p className="answer">{t.solution || "Нет решения"}</p>}
             {t.error && <p className="bad">{t.error}</p>}

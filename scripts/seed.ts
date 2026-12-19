@@ -1,5 +1,5 @@
 // npm run seed: checks the records in data/ and fills the exam tables of profu.db from them.
-// Only the exam tables are rebuilt, so accounts and progress will be safe here later.
+// Only the exam tables are rebuilt, so the pupils' attempts are safe.
 import { existsSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
@@ -65,7 +65,7 @@ db.exec(`
   CREATE TABLE tasks (
     id TEXT PRIMARY KEY, exam_id TEXT NOT NULL REFERENCES exams(id), number INTEGER NOT NULL,
     topic TEXT NOT NULL, points INTEGER NOT NULL, text TEXT NOT NULL, answer TEXT NOT NULL,
-    blanks TEXT, image TEXT, caption TEXT, seen TEXT, note TEXT, UNIQUE (exam_id, number)
+    blanks TEXT, image TEXT, caption TEXT, seen TEXT, note TEXT, whole INTEGER NOT NULL, UNIQUE (exam_id, number)
   );
   CREATE INDEX tasks_topic ON tasks (topic);
   CREATE TABLE steps (
@@ -85,9 +85,9 @@ for (const { tasks, sources = [], rules, ...exam } of exams) {
   const exam_id = `${exam.subject}-${exam.year}`;
   insert("exams", { id: exam_id, ...exam, rules: JSON.stringify(rules) });
   for (const { from, ...x } of sources) insert("sources", { id: `${exam_id}-${x.label}`, exam_id, ...x, origin: from });
-  for (const { steps, blanks, sources: labels = [], ...t } of tasks) {
+  for (const { steps, blanks, sources: labels = [], whole, ...t } of tasks) {
     const task_id = `${exam_id}-${t.number}`;
-    insert("tasks", { id: task_id, exam_id, ...t, blanks: blanks && JSON.stringify(blanks) });
+    insert("tasks", { id: task_id, exam_id, ...t, whole: whole ? 1 : 0, blanks: blanks && JSON.stringify(blanks) });
     steps.forEach((step, i) => insert("steps", { task_id, position: i + 1, ...step }));
     for (const l of labels) insert("task_sources", { task_id, source_id: `${exam_id}-${l}` });
   }

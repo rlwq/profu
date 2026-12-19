@@ -5,6 +5,10 @@ import { callModel, type ChatMessage } from "./provider.ts";
 
 export type GradeTask = {
   text: string; answer: string; points: number; seen?: string | null; note?: string | null;
+  sources?: { label: string; text?: string | null; seen?: string | null }[];
+  language?: "ru" | "ro";
+  /** The answer in the marking scheme is only an example, and others may be right too. */
+  open?: boolean | number;
   steps: { points: number; text: string; rule?: string | null }[];
 };
 export type StepResult = { points: number; max: number; text: string; why: string };
@@ -12,31 +16,37 @@ export type Grade = { points: number; steps: StepResult[] };
 
 const table = (task: GradeTask) => task.steps.map((s, i) => `Шаг ${i + 1} | баллы от 0 до ${s.points} | комментарий`).join("\n");
 
+const context = (task: GradeTask) => [
+  ...(task.sources ?? []).map((s) => `\n\n${s.label === "text" ? "Текст" : `Источник ${s.label}`}: ${s.text ?? `(картинка) ${s.seen}`}`),
+  ...(task.seen ? [`\nНа рисунке: ${task.seen}`] : []),
+  ...(task.language === "ro" ? ["\nЭто экзамен по румынскому языку: ученик отвечает по-румынски, а комментарии ему нужны по-русски."] : []),
+].join("");
+
 const VERDICTS = {
   right: "\nИтоговый ответ ученика верный, это проверила программа. Ход решения проверь сам.\n",
   wrong: "\nИтоговый ответ ученика неверный, это проверила программа. Найди первую ошибку: шаги до неё засчитай, последний шаг не засчитывай.\n",
 };
 const verdict = (task: GradeTask, solution: string) => {
-  const final = checkFinal(task.answer, solution);
+  const final = !task.open && checkFinal(task.answer, solution);
   return final ? VERDICTS[final] : "";
 };
 
 /** A wrong final answer never gets all the points of the last step, whatever the model says. */
 function capLast(grade: Grade, task: GradeTask, solution: string): Grade {
   const last = grade.steps.at(-1);
-  if (!last || last.points < last.max || checkFinal(task.answer, solution) !== "wrong") return grade;
+  if (task.open || !last || last.points < last.max || checkFinal(task.answer, solution) !== "wrong") return grade;
   const steps = [...grade.steps.slice(0, -1), { ...last, points: last.max - 1, why: "Итоговый ответ неверный." }];
   return { points: grade.points - 1, steps };
 }
 
 export const gradePrompt = (task: GradeTask, solution: string) => `Проверь решение ученика по барему.
 
-Задание: ${task.text}${task.seen ? `\nНа рисунке: ${task.seen}` : ""}
+Задание: ${task.text}${context(task)}
 
 Барем:
-Верный ответ: ${task.answer}
+${task.open ? "Пример ответа" : "Верный ответ"}: ${task.answer}
 ${task.steps.map((s, i) => `Шаг ${i + 1} (${s.points} б.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nПримечание: ${task.note}` : ""}
-Любой верный способ решения получает все баллы. Баллы только целые.
+${task.open ? "Пример неполный: другой верный ответ тоже получает все баллы, а неверный или не по теме не получает ничего." : "Любой верный способ решения получает все баллы."} Баллы только целые.
 
 Решение ученика:
 ${solution.trim()}
@@ -80,8 +90,8 @@ export async function gradeByModel(task: GradeTask, solution: string, signal: Ab
 
 export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Ученик 9 класса решал задание и потерял баллы. Объясни ему, за что.
 
-Задание: ${task.text}${task.seen ? `\nНа рисунке: ${task.seen}` : ""}
-Верный ответ: ${task.answer}
+Задание: ${task.text}${context(task)}
+${task.open ? "Пример ответа" : "Верный ответ"}: ${task.answer}
 
 Решение ученика:
 ${solution.trim()}
@@ -106,4 +116,47 @@ export async function explainLost(task: GradeTask, solution: string, grade: Grad
     return line ? { ...s, why: cleanComment(line) } : s;
   });
   return { ...grade, steps };
+}
+
+const correctPrompt = (text: string) => `Corectează greșelile de ortografie, de gramatică și de punctuație din textul unui elev. Nu schimba stilul, nu înlocui cuvintele corecte, nu schimba persoana și nu transforma „dumneavoastră” în „tu”, nu adăuga și nu șterge idei. Păstrează rândurile.
+Scrie numai textul corectat, fără explicații.
+
+${text}`;
+
+// Every kind of quotes, dashes and the two ways to write ș and ț are the same for us.
+const tokens = (text: string) => text.normalize("NFC").replaceAll("ş", "ș").replaceAll("ţ", "ț").replaceAll("Ş", "Ș").replaceAll("Ţ", "Ț")
+  .replace(/["«»„”“*`]|(?<=^|\s)[-–—•]+(?=\s)/g, " ").replace(/[’ʼ]/g, "'").match(/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*-?|[.,!?;:]/gu) ?? [];
+
+/** What has to change to get from one text to the other, word by word. */
+export function findMistakes(text: string, corrected: string): { wrong: string; right: string; count: number }[] {
+  const a = tokens(text), b = tokens(corrected);
+  const common = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) common[i][j] = a[i] === b[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
+  const found = [];
+  for (let i = 0, j = 0; i < a.length || j < b.length; ) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; continue; }
+    const [from, to] = [i, j];
+    while ((i < a.length || j < b.length) && !(i < a.length && j < b.length && a[i] === b[j])) {
+      if (j >= b.length || (i < a.length && common[i + 1][j] >= common[i][j + 1])) i++;
+      else j++;
+    }
+    found.push({ wrong: a.slice(from, i).join(" "), right: b.slice(to, j).join(" "), count: Math.max(i - from, j - to) });
+  }
+  return found;
+}
+
+/** The model only writes all the answers without mistakes. The code compares, counts and gives the points by the official table. */
+export async function gradeMistakes(task: GradeTask, text: string, share: number, signal: AbortSignal, model?: string): Promise<{ grade?: Grade; raw: string }> {
+  const res = await callModel({ ...(model && { model }), temperature: 0, max_tokens: 4000, messages: [{ role: "user", content: correctPrompt(text) }] }, signal);
+  const raw: string = (await res.json()).choices?.[0]?.message?.content ?? "";
+  const found = findMistakes(text, raw);
+  const count = found.reduce((n, f) => n + f.count, 0);
+  // More than that is another text and not a corrected one.
+  if (count > tokens(text).length * 0.6) return { raw };
+  const [{ points: max, text: name }] = task.steps;
+  const table = Math.max(0, max - Math.floor(count / 4)); // 0-3 mistakes cost nothing, then every four cost a point
+  const points = share <= 0.5 ? Math.floor(table / 2) : table;
+  const list = found.slice(0, 12).map((f) => (f.wrong && f.right ? `${f.wrong} → ${f.right}` : f.right ? `пропущено «${f.right}»` : `лишнее «${f.wrong}»`)).join("; ");
+  const why = [count ? `Ошибок: ${count}. ${list}${found.length > 12 ? " и другие" : ""}.` : "", share <= 0.5 ? "Написана только половина работы, поэтому баллов вдвое меньше." : ""].filter(Boolean).join(" ");
+  return { grade: { points, steps: [{ points, max, text: name, why }] }, raw };
 }

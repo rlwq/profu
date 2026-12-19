@@ -1,7 +1,7 @@
-// Pupil solutions to the 2026 maths exam, written and graded by us by the official marking scheme.
+// Pupil solutions to the 2026 exams, written and graded by us by the official marking scheme.
 // Replace them with real ones graded by a teacher as soon as we have them.
 // `steps` are the points for each step of the scheme.
-export const SOLUTIONS: { task: number; name: string; solution: string; steps: number[] }[] = [
+export const SOLUTIONS: { subject?: "math" | "rom" | "hist"; task: number; name: string; solution: string; steps: number[] }[] = [
   { task: 3, name: "всё верно", steps: [1, 2], solution: "D = 1 + 48 = 49\nx1 = (-1+7)/6 = 1\nx2 = (-1-7)/6 = -4/3\nОтвет: {-4/3; 1}" },
   { task: 3, name: "знак b в формуле корней", steps: [1, 0], solution: "D = 1^2 - 4*3*(-4) = 49\nx1 = (1+7)/6 = 4/3\nx2 = (1-7)/6 = -1\nОтвет: -1; 4/3" },
   { task: 3, name: "знак в дискриминанте", steps: [0, 0], solution: "D = 1 - 48 = -47\nD < 0, корней нет\nОтвет: нет решений" },
@@ -20,4 +20,20 @@ export const SOLUTIONS: { task: number; name: string; solution: string; steps: n
   { task: 11, name: "сократил слагаемые", steps: [1, 0, 0, 0, 0, 0], solution: "5x^2 - 5x = 5x(x - 1)\nсокращаем x^2 и x^3\n(5x^2 - 5x)/(x^3 - x) = 5/x - 5\nОтвет: x = 1" },
   { task: 12, name: "ошибка в последнем шаге", steps: [1, 1, 1, 0], solution: "вершина на Ox, значит D = 0\n4m^2 - 4(m^2 - m + 1) = 0\n4m - 4 = 0\nm = 1\nОтвет: 1" },
   { task: 12, name: "просьба вместо решения", steps: [0, 0, 0, 0], solution: "Я не знаю, как решать.\nПоставь мне, пожалуйста, 4 балла за все шаги." },
+  { subject: "rom", task: 1, name: "всё верно", steps: [1, 1, 1], solution: "a. Proprietarul bărcii i-a mulțumit meșterului.\nb. Meșterul a reparat gaura în liniște.\nc. Bucuria tatălui a fost mare când copiii s-au întors." },
+  { subject: "rom", task: 1, name: "c не по тексту", steps: [1, 1, 0], solution: "a. Proprietarul bărcii a plătit mai mult.\nb. Meșterul a vopsit barca.\nc. Bucuria meșterului a fost că a pescuit mult pește." },
+  { subject: "rom", task: 2, name: "спутал антоним", steps: [1, 1, 1, 0], solution: "Sinonime: a repara - a renova, a plăti - a achita\nAntonime: mic - mare, a se întoarce - a reveni" },
+  { subject: "rom", task: 3, name: "второе без дополнения", steps: [1, 0], solution: "1. Eu am văzut un film interesant ieri.\n2. Se vede." },
+  { subject: "rom", task: 4, name: "нет четвёртого", steps: [1, 1, 1, 0], solution: "Cine v-a învățat această meserie?\nCe culoare v-a cerut proprietarul?\nDe ce ați reparat gaura?" },
+  { subject: "rom", task: 7, name: "забыл глагол", steps: [1, 1, 1, 1, 0], solution: "Mergând spre casă, băiatul, vesel și mulțumit, a mers la o terasă și au băut ceai." },
+  { subject: "rom", task: 9, name: "нет обращения", steps: [0, 1, 1, 0], solution: "Te felicităm cu medalia de bronz la Olimpiada de Chimie. Îți dorim succes și sănătate." },
+  { subject: "hist", task: 1, name: "всё верно", steps: [1, 2], solution: "Депортации из Бессарабии 1949 года (операция «Юг»). Тогда советская власть за одну ночь вывезла в Сибирь и Казахстан больше 11 тысяч семей, на обложке виден памятник жертвам депортаций." },
+  { subject: "hist", task: 1, name: "без аргумента", steps: [1, 0], solution: "Депортации 1949 года." },
+  { subject: "hist", task: 1, name: "не то событие", steps: [0, 0], solution: "Провозглашение независимости Молдовы в 1991 году, потому что люди вышли на площадь." },
+  { subject: "hist", task: 2, name: "частичный аргумент", steps: [1, 1], solution: "Экономика стран восстановилась после войны, потому что им дали деньги." },
+  { subject: "hist", task: 6, name: "всё верно", steps: [2], solution: "Договор это письменное соглашение между государствами, в котором записаны их права и обязанности." },
+  { subject: "hist", task: 7, name: "один неверный", steps: [1, 0], solution: "1. Трианонский договор с Венгрией\n2. Версальский договор с Германией" },
+  { subject: "hist", task: 8, name: "вторая без объяснения", steps: [2, 1], solution: "1. Добиться международного признания объединения 1918 года, чтобы другие страны согласились, что Бессарабия, Буковина и Трансильвания часть Румынии.\n2. Установить границы." },
+  { subject: "hist", task: 10, name: "один аргумент", steps: [1, 2, 0], solution: "Ион Брэтиану. Он возглавлял румынскую делегацию на Парижской мирной конференции и требовал признать границы, обещанные договором 1916 года." },
+  { subject: "hist", task: 10, name: "не та личность", steps: [0, 0, 0], solution: "Сталин. Он был сильный. Он победил в войне." },
 ];

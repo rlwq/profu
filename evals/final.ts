@@ -19,7 +19,7 @@ for (const [right, given, want] of cases) assert.equal(checkFinal(right, given),
 
 // It must never call a right solution wrong.
 const tasks = MATH.find((e) => e.year === 2026)!.tasks;
-for (const s of SOLUTIONS) {
+for (const s of SOLUTIONS.filter((s) => !s.subject)) {
   const { answer, steps } = tasks[s.task - 1], verdict = checkFinal(answer, s.solution);
   if (s.steps.every((p, i) => p === steps[i].points)) assert.notEqual(verdict, "wrong", s.name);
   console.log(`№${s.task} ${s.name}: ${verdict ?? "not sure"}`);

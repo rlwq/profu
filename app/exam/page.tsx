@@ -1,27 +1,26 @@
-import Link from "next/link";
-import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { Bar } from "@/components/Bar";
 import { ExamForm } from "@/components/ExamForm";
-import { getTasks } from "@/lib/db";
+import { forPupil, getExam, getExams, getTasks } from "@/lib/db";
+import { inPoints } from "@/lib/plan";
+import { subjectOf } from "@/lib/subjects";
 
-const EXAM = "math-2026";
-
-export default async function Exam() {
-  await connection();
-  // Only what the pupil may see: no answers, marking schemes or picture descriptions.
-  const tasks = getTasks(EXAM).map(({ number, points, text, image, caption, blanks }) =>
-    ({ number, points, text, image, caption, blanks: blanks?.map((b) => b.label) }));
+/** The newest exam in the subject, or the one named in the address. */
+export default async function ExamPage({ searchParams }: PageProps<"/exam">) {
+  const { subject, exam: id } = await searchParams;
+  const exam = getExam(typeof id === "string" ? id : getExams(subjectOf(subject).id)[0]);
+  if (!exam) notFound();
+  const tasks = getTasks(exam.id).map(forPupil);
+  const { by, how, field } = subjectOf(exam.subject);
   return (
     <>
-      <header className="bar">
-        <Link href="/" className="link">← К чату</Link>
-        <span className="muted">Математика, 9 класс</span>
-      </header>
+      <Bar href={`/?subject=${exam.subject}`} back="К чату" subject={exam.subject} />
       <main className="page">
         <div className="stack" style={{ gap: 8 }}>
-          <h1>Пробный экзамен по математике</h1>
-          <p className="muted">{tasks.length} заданий, 50 баллов, 120 минут. Это экзамен 2026 года. Пиши решение по шагам: баллы дают и за них.</p>
+          <h1>Пробный экзамен по {by}</h1>
+          <p className="muted">{tasks.length} заданий, {inPoints(exam.points)}, {exam.minutes} минут. Это экзамен {exam.year} года. {how}</p>
         </div>
-        <ExamForm exam={EXAM} tasks={tasks} />
+        <ExamForm key={exam.id} exam={exam.id} tasks={tasks} field={field} language={exam.language} />
       </main>
     </>
   );

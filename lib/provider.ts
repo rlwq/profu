@@ -1,6 +1,6 @@
 // Any server with an OpenAI-style API works here, including llama.cpp on our own machine.
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ModelRequest = { model?: string; messages: ChatMessage[]; temperature: number; max_tokens: number; stream?: boolean };
+export type ModelRequest = { model?: string; messages: ChatMessage[]; temperature: number; max_tokens: number };
 
 export class ProviderError extends Error {
   status: number;

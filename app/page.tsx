@@ -1,13 +1,13 @@
 import { Start } from "@/components/Start";
-import { SUBJECTS } from "@/lib/subjects";
-
-type Query = { subject?: string | string[]; topic?: string | string[]; attempt?: string | string[] };
+import { getAttempt, nextTask } from "@/lib/db";
+import { subjectOf } from "@/lib/subjects";
 
 /** A topic in the address (from the plan) opens the chat with the question already asked. */
-export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+export default async function Page({ searchParams }: PageProps<"/">) {
   const { subject, topic, attempt } = await searchParams;
-  const known = SUBJECTS.find((s) => s.id === subject)?.id ?? "math";
+  const known = subjectOf(subject).id;
   const asked = typeof topic === "string" && topic.trim() && topic.length <= 80 ? topic.trim() : undefined;
-  const from = typeof attempt === "string" && /^[\da-f-]{36}$/.test(attempt) ? attempt : undefined;
-  return <Start key={`${known} ${asked}`} initial={known} topic={asked} attempt={from} />;
+  const from = typeof attempt === "string" && getAttempt(attempt) ? attempt : undefined;
+  const test = asked && from && nextTask(from, asked) ? `/test?${new URLSearchParams({ topic: asked, attempt: from })}` : undefined;
+  return <Start key={`${known} ${asked}`} initial={known} topic={asked} attempt={from} test={test} />;
 }

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { SUBJECTS, type SubjectId } from "@/lib/subjects";
 
-type Props = { subject?: SubjectId; onSubject?: (id: SubjectId) => void; children?: React.ReactNode };
+type Props = { subject?: SubjectId; base?: string; onSubject?: (id: SubjectId) => void; children?: React.ReactNode };
 
-export function Top({ subject, onSubject, children }: Props) {
+export function Top({ subject, base = "/", onSubject, children }: Props) {
   return (
     <header className="top">
       <div>
@@ -17,7 +17,7 @@ export function Top({ subject, onSubject, children }: Props) {
                 {s.name}
               </button>
             ) : (
-              <Link key={s.id} href={`/?subject=${s.id}`} className={s.id === subject ? "tab on" : "tab"} aria-current={s.id === subject || undefined}>
+              <Link key={s.id} href={`${base}?subject=${s.id}`} className={s.id === subject ? "tab on" : "tab"} aria-current={s.id === subject || undefined}>
                 {s.name}
               </Link>
             ),

@@ -2,14 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { PupilTask } from "@/lib/db";
+import { rememberAttempt } from "@/lib/mine";
 import { pointsWord } from "@/lib/plan";
 import { Rich } from "./Rich";
+import { Sources } from "./Sources";
 
-type Task = { number: number; points: number; text: string; image: string | null; caption: string | null; blanks?: string[] };
 type Answers = Record<number, string[]>;
 
 /** A whole mock exam, or one task of a test on a topic when there is a parent. */
-export function ExamForm({ exam, tasks, parent }: { exam: string; tasks: Task[]; parent?: string }) {
+export function ExamForm({ exam, tasks, parent, field, language }: { exam: string; tasks: PupilTask[]; parent?: string; field: string; language: string }) {
   const key = parent ? `draft-${exam}-${tasks[0].number}` : `draft-${exam}`;
   const router = useRouter();
   const [answers, setAnswers] = useState<Answers>({});
@@ -44,6 +46,7 @@ export function ExamForm({ exam, tasks, parent }: { exam: string; tasks: Task[];
       try {
         localStorage.removeItem(key);
       } catch {}
+      rememberAttempt(body.id);
       router.push(`/${parent ? "test" : "result"}/${body.id}`);
     } catch (e) {
       setError((e as Error).message || "Не получилось отправить.");
@@ -51,16 +54,21 @@ export function ExamForm({ exam, tasks, parent }: { exam: string; tasks: Task[];
     }
   }
 
-  const empty = tasks.filter((t) => !answers[t.number]?.some((p) => p.trim())).length;
+  const own = tasks.filter((t) => !t.whole);
+  const empty = own.filter((t) => !answers[t.number]?.some((p) => p.trim())).length;
   return (
     <form onSubmit={submit} className="stack" style={{ gap: 36 }}>
       <ol className="tasks">
-        {tasks.map((t) => (
-          <li key={t.number} className="task">
-            <div className="split muted"><span>Задание {t.number}</span><span>{t.points} {pointsWord(t.points)}</span></div>
+        {tasks.map((t, i) => (
+          <li key={t.number} className="task" lang={language}>
+            {/* Every source stands before the first task that needs it. */}
+            <Sources sources={t.sources.filter((s) => !tasks.slice(0, i).some((b) => b.sources.some((x) => x.label === s.label)))} />
+            <div className="split muted" lang="ru"><span>Задание {t.number}</span><span>{t.points} {pointsWord(t.points)}</span></div>
             <p><Rich>{t.text}</Rich></p>
             {t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? `Рисунок к заданию ${t.number}`} className="figure" />}
-            {t.blanks ? (
+            {t.whole ? (
+              <p className="muted" lang="ru">Здесь ничего писать не надо: ошибки считаются по всем твоим ответам.</p>
+            ) : t.blanks ? (
               <div className="blanks">
                 {t.blanks.map((label, i) => (
                   <label key={label}>
@@ -71,14 +79,14 @@ export function ExamForm({ exam, tasks, parent }: { exam: string; tasks: Task[];
               </div>
             ) : (
               <textarea className="field" rows={5} value={answers[t.number]?.[0] ?? ""} onChange={(e) => put(t.number, 0, e.target.value)} maxLength={4000}
-                aria-label={`Решение задания ${t.number}`} placeholder="Решение, каждый шаг с новой строки, в конце ответ" />
+                aria-label={`Решение задания ${t.number}`} placeholder={field} />
             )}
           </li>
         ))}
       </ol>
       <div className="stack" style={{ gap: 10, alignItems: "flex-start" }}>
-        {!parent && empty > 0 && <p className="small muted">Без ответа: {empty} из {tasks.length}. За них будет 0 баллов.</p>}
-        <button className="button" disabled={sending || empty === tasks.length}>{sending ? "Отправляю…" : parent ? "Проверить" : "Завершить и узнать результат"}</button>
+        {!parent && empty > 0 && <p className="small muted">Без ответа: {empty} из {own.length}. За них будет 0 баллов.</p>}
+        <button className="button" disabled={sending || empty === own.length}>{sending ? "Отправляю…" : parent ? "Проверить" : "Завершить и узнать результат"}</button>
         {error && <p role="alert" className="bad">{error}</p>}
       </div>
     </form>

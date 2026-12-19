@@ -22,6 +22,8 @@ export type Task = {
   sources?: string[];
   steps: Step[];
   note?: string;
+  /** Nothing to write here: the points are for spelling and punctuation in all the other answers. */
+  whole?: boolean;
 };
 
 export type Exam = {

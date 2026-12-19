@@ -1,22 +1,8 @@
-import { Rich } from "@/components/Rich";
 import type { Note } from "@/lib/books";
 
-export type Reply = { text: string; notes?: Note[]; error?: string; waiting?: boolean };
-
-export function ModelReply({ reply }: { reply: Reply }) {
-  const { text, notes, error } = reply;
-  return (
-    <>
-      {text && <p className="written-answer"><Rich>{text}</Rich></p>}
-      {notes && (notes.length ? <Notes notes={notes} /> : <p>В учебниках за 8 и 9 класс такого не нашёл. Попробуй спросить другими словами.</p>)}
-      {!text && !notes && !error && <p className="muted">Думаю…</p>}
-      {error && <p className="bad" role="alert">{error}</p>}
-    </>
-  );
-}
-
 /** The best piece is shown as it is printed, the rest are links to pages. */
-function Notes({ notes: [best, ...more] }: { notes: Note[] }) {
+export function BookNotes({ notes: [best, ...more] }: { notes: Note[] }) {
+  if (!best) return <p>В учебнике такого не нашёл. Попробуй спросить другими словами.</p>;
   const page = (n: Note) => `${n.grade} класс, с. ${n.page}`;
   return (
     <figure className="note">

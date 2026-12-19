@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AttemptResult } from "@/components/AttemptResult";
-import { getAttempt, getResults, hasMoreTasks } from "@/lib/db";
+import { Bar } from "@/components/Bar";
+import { getAttempt, getExam, getResults, hasMoreTasks } from "@/lib/db";
 
 export default async function TestResult({ params }: PageProps<"/test/[id]">) {
   const { id } = await params;
@@ -13,10 +13,7 @@ export default async function TestResult({ params }: PageProps<"/test/[id]">) {
   const more = hasMoreTasks(test.parentId, topic, test) ? `/test?${new URLSearchParams({ topic, attempt: test.parentId })}` : undefined;
   return (
     <>
-      <header className="bar">
-        <Link href={plan} className="link">← К плану</Link>
-        <span className="muted">Математика, 9 класс</span>
-      </header>
+      <Bar href={plan} back="К плану" subject={getExam(test.examId)!.subject} />
       <main className="page"><AttemptResult id={id} tasks={tasks} plan={plan} test={{ more }} /></main>
     </>
   );
