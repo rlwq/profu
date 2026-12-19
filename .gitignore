@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.venv/
+__pycache__/
+.DS_Store
+*.gguf
+*.safetensors
+models/
