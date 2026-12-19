@@ -1,7 +1,7 @@
 export type SubjectId = "math" | "rom" | "hist";
 
 export const SUBJECTS: { id: SubjectId; name: string; heading: string; hint: string }[] = [
-  { id: "math", name: "Математика", heading: "Чем помочь с математикой?", hint: "Или просто спроси про задачу" },
+  { id: "math", name: "Математика", heading: "Чем помочь с математикой?", hint: "Или найди тему в учебнике" },
   { id: "rom", name: "Румынский", heading: "Чем помочь с румынским?", hint: "Спроси или вставь свой текст" },
   { id: "hist", name: "История", heading: "Чем помочь с историей?", hint: "Спроси про событие или человека" },
 ];

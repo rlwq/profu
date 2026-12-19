@@ -1,10 +1,17 @@
-// Scripted lesson for the mock-up: each step waits for one answer.
+import type { Reply } from "@/components/ModelReply";
+
+// The lesson plan and the right answers are ours, so a correct answer is recognised without the model.
+// Wrong answers and questions go to the model.
 export type StepId = "sys" | "sys2" | "ineq" | "ineq2";
-export type Turn = { text: string; reply: string[]; win?: boolean };
+export type Turn = { text: string; reply: string[]; win?: boolean; model?: Reply };
 
-const number = (v: string) => Number(v.match(/\d+([.,]\d+)?/)?.[0].replace(",", ".") ?? NaN);
+// Only a short statement with a single number counts as an answer, "why 8?" does not.
+const number = (v: string) => {
+  const found = v.match(/[-−]?\d+([.,]\d+)?/g) ?? [];
+  return found.length === 1 && v.length <= 30 && !v.includes("?") ? Number(found[0].replace("−", "-").replace(",", ".")) : NaN;
+};
 
-type Step = { ok: (answer: string) => boolean; next?: StepId; yes?: string[]; no: string };
+type Step = { ok: (answer: string) => boolean; next?: StepId; yes?: string[] };
 
 const STEPS: Record<StepId, Step> = {
   sys: {
@@ -14,19 +21,17 @@ const STEPS: Record<StepId, Step> = {
       "Верно, $x = 20 - 12 = 8$. Пшеницы $8$ кг, и решение теперь полное.",
       "Теперь похожая задача, уже без подсказок. Килограмм яблок стоит $8$ лей, а килограмм груш $12$ лей. За $10$ кг фруктов заплатили $96$ лей. Сколько килограммов яблок купили?",
     ],
-    no: "Пока не сходится. Всего было $20$ кг, а овса $12$ кг.",
   },
-  sys2: { ok: (v) => number(v) === 6, no: "Пока не сходится. Обозначь яблоки за $x$, а груши за $y$ и составь систему." },
+  sys2: { ok: (v) => number(v) === 6 },
   ineq: {
-    ok: (v) => /мин|отриц|^[-−]/i.test(v),
+    ok: (v) => !v.includes("?") && /^\s*([-−]|(знак )?(станет )?(минус|отриц))/i.test(v),
     next: "ineq2",
     yes: [
       "Верно: $-x - 4x < -10$, то есть $-5x < -10$ и $x > 2$. Наименьшее натуральное число здесь $3$.",
       "Теперь похожее задание, уже без подсказок. Найди наименьшее натуральное решение неравенства $x(2x - 3) < 2x^2 + x - 12$.",
     ],
-    no: "Подумай ещё: когда слагаемое переходит через знак неравенства, его знак меняется.",
   },
-  ineq2: { ok: (v) => number(v) === 4, no: "Пока не сходится. Раскрой скобки и перенеси всё с $x$ в одну сторону." },
+  ineq2: { ok: (v) => number(v) === 4 },
 };
 
 export const OPENERS: { step: StepId; turn: Turn }[] = [
@@ -54,9 +59,9 @@ export const OPENERS: { step: StepId; turn: Turn }[] = [
   },
 ];
 
-export function answer(step: StepId | undefined, text: string): { step?: StepId; turn: Turn } {
-  if (!step) return { turn: { text, reply: ["Здесь ответит модель. Пока она не подключена."] } };
-  const s = STEPS[step];
-  if (!s.ok(text)) return { step, turn: { text, reply: [s.no] } };
-  return s.next ? { step: s.next, turn: { text, reply: s.yes! } } : { turn: { text, reply: [], win: true } };
+/** The next turn if this is the right answer to the current step, otherwise nothing. */
+export function accept(step: StepId | undefined, text: string): { step?: StepId; turn: Turn } | undefined {
+  if (!step || !STEPS[step].ok(text)) return;
+  const { next, yes } = STEPS[step];
+  return next ? { step: next, turn: { text, reply: yes! } } : { turn: { text, reply: [], win: true } };
 }

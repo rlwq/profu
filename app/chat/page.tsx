@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Composer } from "@/components/Composer";
+import { ModelReply, type Reply } from "@/components/ModelReply";
 import { Rich } from "@/components/Rich";
 import { Top } from "@/components/Top";
-import { answer, OPENERS, type StepId, type Turn } from "@/lib/lesson";
+import { accept, OPENERS, type StepId, type Turn } from "@/lib/lesson";
+import { ask, type Message } from "@/lib/model";
 
 const SHEET: { line: string; mark?: string; note?: string }[] = [
   { line: "Пропущено", mark: "−1", note: "Не написано, что такое x и y" },
@@ -17,6 +19,12 @@ const SHEET: { line: string; mark?: string; note?: string }[] = [
   { line: "Ответ: $12$ кг", mark: "−1", note: "Это овёс, а спрашивали пшеницу" },
 ];
 
+const history = (log: Turn[]) =>
+  log.flatMap((t): Message[] => {
+    const reply = t.model ? (t.model.error ? "" : t.model.text) : t.win ? "Верно!" : t.reply.join("\n");
+    return reply ? [{ role: "user", content: t.text }, { role: "assistant", content: reply }] : [];
+  });
+
 export default function Chat() {
   const [step, setStep] = useState<StepId>();
   const [log, setLog] = useState<Turn[]>([]);
@@ -25,6 +33,23 @@ export default function Chat() {
     setStep(next.step);
     setLog([...log, next.turn]);
   };
+  const busy = log.some((t) => t.model?.waiting);
+
+  async function send(text: string) {
+    const known = accept(step, text);
+    if (known) return add(known);
+    const index = log.length;
+    setLog([...log, { text, reply: [], model: { text: "", waiting: true } }]);
+    const update = (change: Partial<Reply>) =>
+      setLog((all) => all.map((t, i) => (i === index ? { ...t, model: { ...t.model!, ...change } } : t)));
+    try {
+      await ask("lesson", [...history(log), { role: "user", content: text }], (answer) => update({ text: answer }));
+      update({ waiting: false });
+    } catch (e) {
+      update({ waiting: false, error: (e as Error).message });
+    }
+  }
+
   // Braces matter: newer Chrome returns a promise here, and React would take it for a cleanup.
   useEffect(() => {
     last.current?.scrollIntoView({ block: "start" });
@@ -32,7 +57,7 @@ export default function Chat() {
 
   return (
     <div className="screen">
-      <Top subject="math"><Link href="/result" className="link">К плану</Link></Top>
+      <Top subject="math"><Link href="/progress" className="link">К плану</Link></Top>
       <main className="scroll">
         <div className="log" role="log" aria-label="Переписка">
           <div className="reply">
@@ -60,7 +85,7 @@ export default function Chat() {
             </div>
             <p className="medium">Прочитай параграф или давай разберём вместе. С чего начнём?</p>
             <div className="options">
-              {OPENERS.map((o) => <button key={o.step} className="option" onClick={() => add(o)}>{o.turn.text}</button>)}
+              {OPENERS.map((o) => <button key={o.step} className="option" disabled={busy} onClick={() => add(o)}>{o.turn.text}</button>)}
             </div>
           </div>
           {log.map((t, i) => (
@@ -68,6 +93,7 @@ export default function Chat() {
               <p className="mine">{t.text}</p>
               <div className="reply">
                 {t.reply.map((p) => <p key={p}><Rich>{p}</Rich></p>)}
+                {t.model && <ModelReply reply={t.model} />}
                 {t.win && (
                   <div className="gap" style={{ gap: 14, alignItems: "flex-start", padding: 20 }}>
                     <p><b className="strong good">Верно!</b> Теперь ты можешь потерять <b className="strong">21 балл вместо 22</b>.</p>
@@ -81,7 +107,7 @@ export default function Chat() {
         </div>
       </main>
       <div className="dock">
-        <Composer label="Сообщение" placeholder="Напиши ответ или вопрос" onSend={(text) => add(answer(step, text))} />
+        <Composer label="Сообщение" placeholder="Напиши ответ или вопрос" busy={busy} onSend={send} />
       </div>
     </div>
   );

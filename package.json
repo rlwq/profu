@@ -2,21 +2,32 @@
   "name": "profu",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
+    "predev": "npm run seed",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "prestart": "npm run seed",
+    "start": "next start",
+    "seed": "node scripts/seed.ts",
+    "eval:grade": "node --env-file=.env.local evals/grade.ts",
+    "books": "node scripts/books.ts",
+    "eval:books": "node evals/books.ts",
+    "eval:plan": "node evals/progress.ts"
   },
   "dependencies": {
     "katex": "^0.19.1",
     "next": "^16.5.3",
+    "node-llama-cpp": "^3.22.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3"
   }
 }

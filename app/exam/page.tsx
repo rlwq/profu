@@ -1,30 +1,27 @@
 import Link from "next/link";
-import { Rich } from "@/components/Rich";
-import { TASKS } from "@/lib/exam";
-import { EXAM_POINTS, pointsWord } from "@/lib/plan";
+import { connection } from "next/server";
+import { ExamForm } from "@/components/ExamForm";
+import { getTasks } from "@/lib/db";
 
-export default function Exam() {
+const EXAM = "math-2026";
+
+export default async function Exam() {
+  await connection();
+  // Only what the pupil may see: no answers, marking schemes or picture descriptions.
+  const tasks = getTasks(EXAM).map(({ number, points, text, image, caption, blanks }) =>
+    ({ number, points, text, image, caption, blanks: blanks?.map((b) => b.label) }));
   return (
     <>
       <header className="bar">
         <Link href="/" className="link">← К чату</Link>
-        <span className="muted">Осталось 1 ч 12 мин</span>
+        <span className="muted">Математика, 9 класс</span>
       </header>
       <main className="page">
         <div className="stack" style={{ gap: 8 }}>
           <h1>Пробный экзамен по математике</h1>
-          <p className="muted">{TASKS.length} заданий, {EXAM_POINTS} баллов, 120 минут. Всё как на экзамене за 9 класс.</p>
+          <p className="muted">{tasks.length} заданий, 50 баллов, 120 минут. Это экзамен 2026 года. Пиши решение по шагам: баллы дают и за них.</p>
         </div>
-        <ol className="tasks">
-          {TASKS.map((t, i) => (
-            <li key={i} className="task">
-              <div className="split muted"><span>Задание {i + 1}</span><span>{t.points} {pointsWord(t.points)}</span></div>
-              <p><Rich>{t.text}</Rich></p>
-              <input className="field" aria-label={`Ответ на задание ${i + 1}`} placeholder="Ответ" autoComplete="off" />
-            </li>
-          ))}
-        </ol>
-        <Link href="/result" className="button" style={{ alignSelf: "flex-start" }}>Завершить и узнать результат</Link>
+        <ExamForm exam={EXAM} tasks={tasks} />
       </main>
     </>
   );

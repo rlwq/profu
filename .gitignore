@@ -4,9 +4,16 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+!.env.example
 .venv/
 __pycache__/
 .DS_Store
 *.gguf
 *.safetensors
 models/
+evals/out/
+*.db
+*.db-*
+
+# Textbooks: downloaded by npm run books, not ours to publish
+data/books/

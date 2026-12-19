@@ -19,7 +19,11 @@ export const CURRENT_PLAN: Step[] = FIRST_PLAN.map((s, i) => (i === 0 ? { ...s, 
 
 export const totalRisk = (plan: Step[]) => plan.reduce((sum, s) => sum + s.risk, OTHER_RISK);
 
+/** "1 балл", "2,5 балла" */
+export const inPoints = (n: number) => `${String(n).replace(".", ",")} ${pointsWord(n)}`;
+
 export function pointsWord(n: number) {
+  if (!Number.isInteger(n)) return "балла";
   const a = n % 10, b = n % 100;
   if (a === 1 && b !== 11) return "балл";
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "балла";
