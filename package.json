@@ -13,7 +13,8 @@
     "eval:grade": "node --env-file=.env.local evals/grade.ts",
     "books": "node scripts/books.ts",
     "eval:books": "node evals/books.ts",
-    "eval:plan": "node evals/progress.ts"
+    "eval:plan": "node evals/progress.ts",
+    "eval:final": "node evals/final.ts"
   },
   "dependencies": {
     "katex": "^0.19.1",

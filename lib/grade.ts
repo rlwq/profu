@@ -1,5 +1,6 @@
 // The model gets the task, the official marking scheme and the pupil's solution, and gives points for each step.
 // The code only reads them and adds them up. A second request explains the lost points: asking for both at once made the points worse.
+import { checkFinal } from "./final.ts";
 import { callModel, type ChatMessage } from "./provider.ts";
 
 export type GradeTask = {
@@ -10,6 +11,23 @@ export type StepResult = { points: number; max: number; text: string; why: strin
 export type Grade = { points: number; steps: StepResult[] };
 
 const table = (task: GradeTask) => task.steps.map((s, i) => `Шаг ${i + 1} | баллы от 0 до ${s.points} | комментарий`).join("\n");
+
+const VERDICTS = {
+  right: "\nИтоговый ответ ученика верный, это проверила программа. Ход решения проверь сам.\n",
+  wrong: "\nИтоговый ответ ученика неверный, это проверила программа. Найди первую ошибку: шаги до неё засчитай, последний шаг не засчитывай.\n",
+};
+const verdict = (task: GradeTask, solution: string) => {
+  const final = checkFinal(task.answer, solution);
+  return final ? VERDICTS[final] : "";
+};
+
+/** A wrong final answer never gets all the points of the last step, whatever the model says. */
+function capLast(grade: Grade, task: GradeTask, solution: string): Grade {
+  const last = grade.steps.at(-1);
+  if (!last || last.points < last.max || checkFinal(task.answer, solution) !== "wrong") return grade;
+  const steps = [...grade.steps.slice(0, -1), { ...last, points: last.max - 1, why: "Итоговый ответ неверный." }];
+  return { points: grade.points - 1, steps };
+}
 
 export const gradePrompt = (task: GradeTask, solution: string) => `Проверь решение ученика по барему.
 
@@ -22,7 +40,7 @@ ${task.steps.map((s, i) => `Шаг ${i + 1} (${s.points} б.): ${s.text}${s.rule
 
 Решение ученика:
 ${solution.trim()}
-
+${verdict(task, solution)}
 Сначала коротко проверь каждую строку решения. Считай только то, что ученик написал сам.
 Потом заполни таблицу, комментарии пиши для ученика:
 ИТОГ
@@ -57,7 +75,7 @@ export async function gradeByModel(task: GradeTask, solution: string, signal: Ab
     raw = await ask();
     grade = readGrade(raw, task);
   }
-  return { grade, raw };
+  return { grade: grade && capLast(grade, task, solution), raw };
 }
 
 export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Ученик 9 класса решал задание и потерял баллы. Объясни ему, за что.
