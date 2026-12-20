@@ -47,7 +47,7 @@ Task: ${task.text}${context(task)}
 Marking scheme:
 ${task.open ? "Example of an answer" : "Right answer"}: ${task.answer}
 ${task.steps.map((s, i) => `Step ${i + 1} (${s.points} p.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nNote: ${task.note}` : ""}
-${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points. Plain-text keyboard math (d or D for Δ, sqrt for √, 3(-4) for 3·(-4)) is fine. Check the calculated value of each step against the marking scheme: give full points for steps obtained before the first mistake, and 0 for steps whose values are wrong because of an earlier mistake (no follow-through points for wrong numbers)."} Points are whole numbers only.
+${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points (plain-text keyboard math like d or D for Δ, sqrt for √, 3(-4) for 3·(-4) is accepted). Give a step its points if the pupil obtained what that step of the marking scheme requires, and 0 if that step is missing or its result is wrong."} Points are whole numbers only.
 
 Pupil's solution:
 ${solution.trim()}
@@ -59,7 +59,8 @@ ${table(task)}`;
 
 const cleanComment = (text: string) => text
   .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
-  .replace(/^[\s*|]*(?:comment:|comentariu:)?[\s*]*|[\s*|]+$/giu, "")
+  .replace(/^[\s*|]*(?:comment|comentariu|explica[țt]ie(?:\s+scurt[ăa])?)\s*:?[\s*]*|[\s*|]+$/giu, "")
+  .trim()
   .replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 
 const letters = (text: string) => ` ${text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, " ")} `;
@@ -106,31 +107,31 @@ export async function gradeByModel(task: GradeTask, solution: string, signal: Ab
   return { grade: grade && fixLast(grade, task, solution), raw };
 }
 
-export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Un elev din clasa a 9-a a rezolvat o sarcină și a pierdut puncte. Explică-i de ce.
+export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Un elev din clasa a 9-a a rezolvat o sarcină și a pierdut puncte. Explică scurt de ce, comparând direct cu baremul.
 
 Sarcina: ${task.text}${context(task)}
 ${task.open ? "Exemplu de răspuns" : "Răspunsul corect"}: ${task.answer}
 
+Baremul oficial și punctele acordate:
+${grade.steps.map((s, i) => `Pasul ${i + 1} (${s.points}/${s.max} p.): ${s.text}`).join("\n")}
+
 Rezolvarea elevului:
 ${solution.trim()}
 
-Pașii baremului:
-${grade.steps.map((s, i) => `Pasul ${i + 1} (${s.points === s.max ? "corect" : "puncte pierdute"}): ${s.text}`).join("\n")}
-
-Verifică mai întâi pe scurt fiecare rând al rezolvării ca să găsești exact unde apare eroarea (de exemplu la radical, la semn sau la fracție; notațiile simple ca d, sqrt, 3(-4) sunt corecte).
-Apoi, doar pentru pașii cu puncte pierdute, scrie câte un singur rând în română (una-două propoziții scurte, la persoana a doua „tu”): spune ce a calculat greșit și cât trebuia să obțină. Nu lăuda și nu repeta denumirea pasului:
-${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1} | explicație`] : [])).join("\n")}`;
+1) Scrie mai întâi „VERIFICARE:” (2-3 rânduri scurte) unde compari fiecare rând al elevului cu pașii din barem ca să vezi exact unde a apărut eroarea sau ce pas lipsește.
+2) Apoi, DOAR pentru pașii unde elevul a pierdut puncte (${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1}`] : [])).join(", ")}), scrie câte un singur rând foarte scurt (maximum 18 cuvinte, în română, la persoana a doua „tu”): spune strict ce lipsește sau ce pas a fost greșit față de barem. NU face calcule noi din cap și NU rescrie toată rezolvarea!
+${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1} | explicație scurtă`] : [])).join("\n")}`;
 
 /** Replaces the comments of the steps that lost points. The points stay as they are. */
 export async function explainLost(task: GradeTask, solution: string, grade: Grade, signal: AbortSignal, model?: string): Promise<Grade> {
   if (grade.points === task.points || gradeChanges(task, solution)) return grade;
   const res = await callModel({
-    ...(model && { model }), temperature: 0, max_tokens: 900,
+    ...(model && { model }), temperature: 0, max_tokens: 1400,
     messages: [{ role: "user", content: explainPrompt(task, solution, grade) }],
   }, signal);
   const raw: string = (await res.json()).choices?.[0]?.message?.content ?? "";
   const steps = grade.steps.map((s, i) => {
-    const line = s.points < s.max && raw.match(new RegExp(`^\\W*Pasul\\s*${i + 1}\\b[^|\\n]*\\|(.+)$`, "im"))?.[1];
+    const line = s.points < s.max && [...raw.matchAll(new RegExp(`^\\W*Pasul\\s*${i + 1}\\b[^|\\n]*\\|(.+)$`, "gim"))].at(-1)?.[1];
     return line ? { ...s, why: cleanComment(line) } : s;
   });
   return { ...grade, steps };
