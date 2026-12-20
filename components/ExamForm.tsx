@@ -49,7 +49,7 @@ export function ExamForm({ exam, tasks, parent, field, language }: { exam: strin
       rememberAttempt(body.id);
       router.push(`/${parent ? "test" : "result"}/${body.id}`);
     } catch (e) {
-      setError((e as Error).message || "Не получилось отправить.");
+      setError((e as Error).message || "Couldn’t send your answers.");
       setSending(false);
     }
   }
@@ -63,11 +63,11 @@ export function ExamForm({ exam, tasks, parent, field, language }: { exam: strin
           <li key={t.number} className="task" lang={language}>
             {/* Every source stands before the first task that needs it. */}
             <Sources sources={t.sources.filter((s) => !tasks.slice(0, i).some((b) => b.sources.some((x) => x.label === s.label)))} />
-            <div className="split muted" lang="ru"><span>Задание {t.number}</span><span>{t.points} {pointsWord(t.points)}</span></div>
+            <div className="split muted" lang="en"><span className="number">Task {t.number}</span><span>{t.points} {pointsWord(t.points)}</span></div>
             <p><Rich>{t.text}</Rich></p>
-            {t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? `Рисунок к заданию ${t.number}`} className="figure" />}
+            {t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? `Picture for task ${t.number}`} className="figure" />}
             {t.whole ? (
-              <p className="muted" lang="ru">Здесь ничего писать не надо: ошибки считаются по всем твоим ответам.</p>
+              <p className="muted" lang="en">Nothing to write: mistakes are counted in all your answers.</p>
             ) : t.blanks ? (
               <div className="blanks">
                 {t.blanks.map((label, i) => (
@@ -79,14 +79,14 @@ export function ExamForm({ exam, tasks, parent, field, language }: { exam: strin
               </div>
             ) : (
               <textarea className="field" rows={5} value={answers[t.number]?.[0] ?? ""} onChange={(e) => put(t.number, 0, e.target.value)} maxLength={4000}
-                aria-label={`Решение задания ${t.number}`} placeholder={field} />
+                aria-label={`Answer to task ${t.number}`} placeholder={field} />
             )}
           </li>
         ))}
       </ol>
       <div className="stack" style={{ gap: 10, alignItems: "flex-start" }}>
-        {!parent && empty > 0 && <p className="small muted">Без ответа: {empty} из {own.length}. За них будет 0 баллов.</p>}
-        <button className="button" disabled={sending || empty === own.length}>{sending ? "Отправляю…" : parent ? "Проверить" : "Завершить и узнать результат"}</button>
+        {!parent && empty > 0 && <p className="small muted">No answer: {empty} of {own.length}. That’s 0 points for them.</p>}
+        <button className="button" disabled={sending || empty === own.length}>{sending ? "Sending…" : parent ? "Check" : "Finish and see the result"}</button>
         {error && <p role="alert" className="bad">{error}</p>}
       </div>
     </form>

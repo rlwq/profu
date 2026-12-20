@@ -14,7 +14,7 @@ export class ProviderError extends Error {
 export async function callModel(request: ModelRequest, signal: AbortSignal) {
   const { MODEL_BASE_URL, MODEL_NAME, MODEL_API_KEY } = process.env;
   if (!MODEL_BASE_URL || !MODEL_NAME || !MODEL_API_KEY) {
-    throw new ProviderError(503, "Модель ещё не подключена: добавь ключ в файл .env.local.");
+    throw new ProviderError(503, "The model is not connected yet: add a key to .env.local.");
   }
   let res: Response;
   try {
@@ -26,14 +26,14 @@ export async function callModel(request: ModelRequest, signal: AbortSignal) {
     });
   } catch (e) {
     console.error("Model request failed:", e);
-    throw new ProviderError(502, "Модель не отвечает. Попробуй ещё раз.");
+    throw new ProviderError(502, "The model is not responding. Try again.");
   }
   if (!res.ok || !res.body) {
     console.error("Model error", res.status, (await res.text()).slice(0, 500));
-    if (res.status === 401 || res.status === 403) throw new ProviderError(502, "Провайдер не принял ключ. Проверь его в .env.local.");
-    if (res.status === 402) throw new ProviderError(502, "У провайдера закончились деньги на счёте.");
-    if (res.status === 429) throw new ProviderError(429, "Слишком много вопросов сразу. Подожди минуту.");
-    throw new ProviderError(502, "Модель не смогла ответить. Попробуй ещё раз.");
+    if (res.status === 401 || res.status === 403) throw new ProviderError(502, "The provider rejected the key. Check it in .env.local.");
+    if (res.status === 402) throw new ProviderError(502, "The provider account is out of credit.");
+    if (res.status === 429) throw new ProviderError(429, "Too many requests at once. Wait a minute.");
+    throw new ProviderError(502, "The model could not answer. Try again.");
   }
   return res;
 }

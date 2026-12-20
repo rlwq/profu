@@ -12,13 +12,15 @@ import { stems } from "../lib/stems.ts";
 
 const { values } = parseArgs({ options: { db: { type: "string", default: "profu.db" } } });
 
-// Headings use an old font, so their letters come out as Latin ones: "Ñôåðà" is "Сфера".
-const cyrillic = new TextDecoder("windows-1251");
-const decode = (text: string) => text.replace(/[¨¸À-ÿ]+/g, (s) => (/^[×÷]$/.test(s) ? s : cyrillic.decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))));
-const tidy = (text: string) => text.replace(/([а-яёa-zăâîșțşţ])[-\u00ad]\s+([а-яёa-zăâîșțşţ])/g, "$1$2").replace(/\s+/g, " ").trim();
+// Headings of the maths books use an old font, so the letters with diacritics come out as signs: "Func\\ia" is "Funcția".
+const SIGNS: Record<string, string> = { "\\": "ț", "[": "ș", "{": "Ș", "=": "ă", "]": "î", "}": "Î" };
+const decode = (text: string) => (/^(?:§|\d\.\d\.)/.test(text)
+  ? text.replace(/[\\[\]{}=](?=\p{L})|(?<=\p{L})[\\=]/gu, (c) => SIGNS[c])
+  : text);
+const tidy = (text: string) => text.replace(/([a-zăâîșțşţ])[-\u00ad]\s+([a-zăâîșțşţ])/g, "$1$2").replace(/\s+/g, " ").trim();
 
-const EXERCISES = /^(?:Упражнения и задачи|Закрепляем знания|Итоговый тест|Формируем способности|Развиваем способности)/;
-const PART = /^\d\.\d\.(?:\d\.)?\s*[А-Я]/;
+const EXERCISES = /^(?:Exerci\S+ \S+ probleme|Test sumativ|(?:Fix|Form|Dezvolt)[=ăa]m )/;
+const PART = /^\d\.\d\.(?:\d\.)?\s*[A-ZĂÂÎȘȚ]/;
 
 const TOP = 48, BOTTOM = 718; // the text of a page, without the running header and footer, in PDF points
 const DPI = 144;

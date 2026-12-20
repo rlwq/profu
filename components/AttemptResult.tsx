@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Grade, StepResult } from "@/lib/grade";
-import { pointsWord } from "@/lib/plan";
 import { Rich } from "./Rich";
 
 type Task = { number: number; topic: string; points: number; text: string; image: string | null; caption: string | null; blanks?: string[]; whole: boolean; solution: string; grade?: Grade; error?: string };
@@ -16,7 +15,7 @@ function Steps({ steps, explain }: { steps: StepResult[]; explain: boolean }) {
     <ul className="barem">
       {steps.map((s, i) => (
         <li key={i}>
-          <b className={s.points === s.max ? "good" : "bad"}>{s.points} из {s.max}</b>
+          <b className={s.points === s.max ? "good" : "bad"}>{s.points} of {s.max}</b>
           <span><Rich>{s.text}</Rich>{explain && s.points < s.max && s.why && <span className="why muted"><Rich>{s.why}</Rich></span>}</span>
         </li>
       ))}
@@ -40,7 +39,7 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
           const body = await res.json();
           update(number, res.ok ? { grade: body } : { error: body.error });
         } catch {
-          update(number, { error: "Нет связи с сервером." });
+          update(number, { error: "Can’t reach the server." });
         }
       }
     }));
@@ -63,19 +62,19 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
       <div className="stack" style={{ gap: 8 }} aria-live="polite">
         {left > 0 ? (
           <>
-            <h1>{test ? "Проверяю решение" : "Проверяю решения"}</h1>
-            <p className="muted">{!test && `Готово ${tasks.length - left} из ${tasks.length}. `}Обычно это меньше минуты.</p>
+            <h1>{test ? "Grading your answer" : "Grading your answers"}</h1>
+            <p className="muted">{!test && `${tasks.length - left} of ${tasks.length} done. `}It usually takes less than a minute.</p>
           </>
         ) : failed.length > 0 ? (
           <>
-            <h1>{test ? "Не получилось проверить" : "Проверил не всё"}</h1>
-            <p className="muted">{test ? "Твоё решение сохранено." : `Не получилось проверить задания: ${failed.map((t) => t.number).join(", ")}.`}</p>
-            <button className="button compact" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => grade(failed.map((t) => t.number))}>Проверить ещё раз</button>
+            <h1>{test ? "Couldn’t grade it" : "Some answers are not graded"}</h1>
+            <p className="muted">{test ? "Your answer is saved." : `Couldn’t grade tasks: ${failed.map((t) => t.number).join(", ")}.`}</p>
+            <button className="button compact" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => grade(failed.map((t) => t.number))}>Try again</button>
           </>
         ) : (
           <>
-            <h1>{total - lost} {pointsWord(total - lost)} из {total}</h1>
-            <p className="muted">{test ? "План уже пересчитан." : "Разбор твоего пробника."}{tasks.some((t) => !t.blanks) && " Решения проверяла модель, она может ошибаться."}</p>
+            <h1>{total - lost} of {total} points</h1>
+            <p className="muted">{test && "Your plan is updated. "}{tasks.some((t) => !t.blanks) && "Graded by AI, it can make mistakes."}</p>
           </>
         )}
       </div>
@@ -83,16 +82,16 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
         {tasks.map((t) => (
           <article key={t.number} className="gap">
             <h2 className="split task-title">
-              <span>{!test && <b className="strong">Задание {t.number}. </b>}{t.topic}</span>
+              <span>{!test && <b className="strong">Task {t.number}. </b>}<span lang="ro">{t.topic}</span></span>
               <span className={`medium ${t.grade ? (t.grade.points === t.points ? "good" : "bad") : "muted"}`}>
-                {t.grade ? `${t.grade.points} из ${t.points}` : t.error ? "не проверено" : "проверяю…"}
+                {t.grade ? `${t.grade.points} of ${t.points}` : t.error ? "not graded" : "grading…"}
               </span>
             </h2>
             <p><Rich>{t.text}</Rich></p>
-            {test && t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? "Рисунок к задаче"} className="figure" />}
+            {test && t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? "Picture for the task"} className="figure" />}
             {t.whole ? null : t.blanks
-              ? <p className="answer">{t.blanks.map((label, i) => <span key={label}><Rich>{label}</Rich>: {t.solution.split("\n")[i] || "нет ответа"}</span>)}</p>
-              : <p className="answer">{t.solution || "Нет решения"}</p>}
+              ? <p className="answer">{t.blanks.map((label, i) => <span key={label}><Rich>{label}</Rich>: {t.solution.split("\n")[i] || "no answer"}</span>)}</p>
+              : <p className="answer">{t.solution || "No answer"}</p>}
             {t.error && <p className="bad">{t.error}</p>}
             {t.grade && <Steps steps={t.grade.steps} explain={t.solution.trim() !== ""} />}
           </article>
@@ -100,8 +99,8 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
       </section>
       {done && (
         <div className="options">
-          <Link href={plan} className="button">{test ? "К плану" : "Дальше: мой план"}</Link>
-          {test?.more && <Link href={test.more} className="button light">Ещё задача</Link>}
+          <Link href={plan} className="button">{test ? "Back to plan" : "Next: my plan"}</Link>
+          {test?.more && <Link href={test.more} className="button light">Another task</Link>}
         </div>
       )}
     </>

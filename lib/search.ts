@@ -9,6 +9,6 @@ export async function findInBooks(subject: SubjectId, question: string): Promise
     body: JSON.stringify({ subject, question }),
   }).catch(() => undefined);
   const body = await res?.json().catch(() => null);
-  if (!res?.ok || !body) throw new Error(body?.error ?? "Не получилось поискать в учебнике. Попробуй ещё раз.");
+  if (!res?.ok || !body) throw new Error(body?.error ?? "Couldn’t search the textbook. Try again.");
   return body;
 }

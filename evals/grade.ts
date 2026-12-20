@@ -17,7 +17,7 @@ const exams = { math: MATH, rom: ROM, hist: HIST };
 const taskOf = ({ subject = "math", task }: (typeof SOLUTIONS)[number]): GradeTask => {
   const exam = exams[subject].find((e) => e.year === 2026)!;
   const { sources = [], ...t } = exam.tasks[task - 1];
-  return { ...t, language: exam.language, open: subject !== "math", sources: exam.sources?.filter((x) => sources.includes(x.label)) };
+  return { ...t, open: subject !== "math", sources: exam.sources?.filter((x) => sources.includes(x.label)) };
 };
 for (const s of SOLUTIONS) if (s.steps.length !== taskOf(s).steps.length) throw new Error(`${s.task} ${s.name}: wrong number of steps`);
 

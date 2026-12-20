@@ -32,7 +32,7 @@ export type Exam = {
   date: string;
   minutes: number;
   points: number;
-  language: "ru" | "ro";
+  language: "ro";
   rules: string[];
   sources?: Source[];
   tasks: Task[];

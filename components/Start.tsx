@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BookNotes } from "@/components/BookNotes";
 import { Composer } from "@/components/Composer";
-import { Top } from "@/components/Top";
+import { Shell } from "@/components/Shell";
+import { Subjects } from "@/components/Subjects";
 import type { Note } from "@/lib/books";
-import { myAttempts } from "@/lib/mine";
 import { findInBooks } from "@/lib/search";
 import { subjectOf, type SubjectId } from "@/lib/subjects";
 
 type Turn = { question: string; notes?: Note[]; error?: string };
 type Chat = { id: number; turns: Turn[] };
 
-/** "Тестируй меня" and the like, typed instead of pressing the button. */
-const WANTS_TEST = /^\s*(?:(?:ну|давай|а|теперь|пожалуйста)[\s,]+)*(?:про)?тестируй|проверь меня|дай (?:мне )?(?:тест|задач)|хочу (?:тест|задач)/i;
+/** "Test me" and the like, typed instead of pressing the button. */
+const WANTS_TEST = /\b(?:test|quiz|check) me\b|\bgive me an? (?:test|task|problem)|\b(?:testeaz[ăa]|verific[ăa])-m[ăa]/i;
 
 let chatId = 0;
 const newChat = (): Chat => ({ id: ++chatId, turns: [] });
@@ -24,7 +24,6 @@ const newChat = (): Chat => ({ id: ++chatId, turns: [] });
 export function Start({ initial, topic, attempt, test }: { initial: SubjectId; topic?: string; attempt?: string; test?: string }) {
   const [subject, setSubject] = useState(initial);
   const [chats, setChats] = useState<Partial<Record<SubjectId, Chat>>>({});
-  const [known, setKnown] = useState(false);
   const info = subjectOf(subject);
   const chat = chats[subject];
   const last = chat?.turns.at(-1);
@@ -45,43 +44,47 @@ export function Start({ initial, topic, attempt, test }: { initial: SubjectId; t
     });
   }
 
-  useEffect(() => setKnown(myAttempts().length > 0), []);
-
   const asked = useRef(false);
   useEffect(() => {
     if (!topic || asked.current) return;
     asked.current = true;
-    send(newChat(), `Объясни мне тему «${topic}»`);
+    send(newChat(), `Show me the topic “${topic}”`);
   });
 
   return (
-    <div className="screen">
-      <Top subject={subject} onSubject={setSubject}>
-        {attempt ? <Link href={`/result/${attempt}/plan`} className="link">К плану</Link>
-          : chat ? <button className="link" onClick={() => put()}>Новый чат</button>
-          : known && <Link href={`/progress?subject=${subject}`} className="link">Мой прогресс</Link>}
-      </Top>
-      <main className="scroll">
+    <Shell subject={subject} at={chat ? undefined : "home"}>
+      <div className={chat ? "screen" : undefined}>
+        <Subjects subject={subject} onSubject={setSubject} />
         {chat ? (
-          <Conversation chat={chat} test={check} />
-        ) : (
-          <div className="start">
-            <div className="hero">
-              <h1>Узнай, сколько баллов ты можешь потерять на экзамене</h1>
-              <p>Реши пробник по {info.by} за 9 класс. Покажем, в каких темах, и поможем их вернуть.</p>
-              <Link href={`/exam?subject=${subject}`} className="button">Сдать пробник</Link>
-              <span className="small muted">До 120 минут, без регистрации</span>
+          <>
+            <div className="bar">
+              {attempt ? <Link href={`/result/${attempt}/plan`} className="link">← Back to plan</Link> : <span className="medium">Textbook search</span>}
+              {!attempt && <button className="button light compact" onClick={() => put()}>New chat</button>}
             </div>
-            <Composer key={subject} label="Твой вопрос" placeholder="Или найди тему в учебнике" onSend={(text) => send(newChat(), text)} />
-          </div>
+            <main className="scroll"><Conversation chat={chat} test={check} /></main>
+            <div className="dock">
+              <Composer key={subject} label="Message" placeholder="Ask something else" busy={busy} onSend={(text) => (check && WANTS_TEST.test(text) ? router.push(check) : send(chat, text))} />
+            </div>
+          </>
+        ) : (
+          <main className="start">
+            <section className="hero">
+              <div>
+                <h1>Ready for the exam?</h1>
+                <p>See which topics could cost you points.</p>
+                <Link href={`/exam?subject=${subject}`} className="button">Take a mock exam →</Link>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/frog.webp" width={1320} height={820} alt="" />
+            </section>
+            <section className="find">
+              <h2>Search the textbook</h2>
+              <Composer key={subject} label="Your question" placeholder={`For example: ${info.example}`} onSend={(text) => send(newChat(), text)} />
+            </section>
+          </main>
         )}
-      </main>
-      {chat && (
-        <div className="dock">
-          <Composer key={subject} label="Сообщение" placeholder="Спроси ещё" busy={busy} onSend={(text) => (check && WANTS_TEST.test(text) ? router.push(check) : send(chat, text))} />
-        </div>
-      )}
-    </div>
+      </div>
+    </Shell>
   );
 }
 
@@ -93,12 +96,16 @@ function Conversation({ chat: { turns }, test }: { chat: Chat; test?: string }) 
     last.current?.scrollIntoView({ block: "start" });
   }, [turns.length, found]);
   return (
-    <div className="log" role="log" aria-label="Переписка">
+    <div className="log" role="log" aria-label="Conversation">
       {turns.map((t, i) => (
         <div key={i} ref={i === turns.length - 1 ? last : undefined} className="stack" style={{ gap: 22 }}>
           <p className="mine">{t.question}</p>
-          {t.notes ? <BookNotes notes={t.notes} /> : t.error ? <p className="bad" role="alert">{t.error}</p> : <p className="muted">Ищу в учебнике…</p>}
-          {test && i === turns.length - 1 && t.notes && <Link href={test} className="button compact" style={{ alignSelf: "flex-start" }}>Проверить себя</Link>}
+          <div className="reply">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/frog-face.webp" width={40} height={40} alt="" className="face" />
+            <div className="bubble">{t.notes ? <BookNotes notes={t.notes} /> : t.error ? <p className="bad" role="alert">{t.error}</p> : <p className="muted">Searching the textbook…</p>}</div>
+          </div>
+          {test && i === turns.length - 1 && t.notes && <Link href={test} className="button compact after">Test yourself</Link>}
         </div>
       ))}
     </div>

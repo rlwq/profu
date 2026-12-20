@@ -5,7 +5,7 @@ import { MAX_MINE } from "@/lib/mine";
 export async function POST(request: Request) {
   const ids = (await request.json().catch(() => null))?.ids;
   if (!Array.isArray(ids) || ids.length > MAX_MINE || !ids.every((id) => typeof id === "string")) {
-    return Response.json({ error: "Прогресс не получилось прочитать." }, { status: 400 });
+    return Response.json({ error: "Couldn’t read the progress." }, { status: 400 });
   }
   return Response.json(getProgress(ids));
 }

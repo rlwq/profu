@@ -7,12 +7,12 @@ export async function POST(request: Request) {
   const question = body?.question;
   const subject = SUBJECTS.find((s) => s.id === body?.subject)?.id;
   if (!subject || typeof question !== "string" || !question.trim() || question.length > 4000) {
-    return Response.json({ error: "Вопрос не получилось прочитать." }, { status: 400 });
+    return Response.json({ error: "Couldn’t read the question." }, { status: 400 });
   }
   try {
     return Response.json(await findNotes(subject, question));
   } catch (e) {
     console.error("Textbook search failed (is npm run books done?):", e);
-    return Response.json({ error: "Учебники сейчас недоступны." }, { status: 500 });
+    return Response.json({ error: "The textbooks are not available right now." }, { status: 500 });
   }
 }

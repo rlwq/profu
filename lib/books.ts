@@ -12,8 +12,8 @@ export type Note = { id: number; grade: number; section: string; heading: string
 type Hit = Found & { score: number };
 const pageOf = (f: Found) => `${f.book} ${f.page}`;
 
-// The best question about the textbook scored 0.28 and up in our checks, the best off-topic one 0.26.
-const CLOSE = 0.27;
+// In our checks questions about the textbook scored 0.32 and up (single terms go by words), off-topic ones mostly below 0.315.
+const CLOSE = 0.315;
 
 /** The pages with the best chunks. Goes by words and by meaning: words are better at terms, meaning at the pupil's own way of putting it. */
 export function findPages(db: DatabaseSync, subject: Subject, question: string, vector: Float32Array, limit = 3): Found[] {

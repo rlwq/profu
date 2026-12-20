@@ -12,8 +12,8 @@ export function Plan({ steps, attempt, subject }: { steps: Step[]; attempt: stri
           <Link href={`/?${new URLSearchParams({ subject, topic: s.name, attempt })}`}>
             <span className="rail"><b style={{ width: size(s.risk), height: size(s.risk), fontSize: size(s.risk) * 0.45 }}>{i + 1}</b></span>
             <span className="name">
-              {s.name}
-              {s.was !== undefined && <span className="small muted">Было {inPoints(s.was)}, стало {inPoints(s.risk)}</span>}
+              <span lang="ro">{s.name}</span>
+              {s.was !== undefined && <span className="small muted">Was {inPoints(s.was)}, now {s.risk}</span>}
             </span>
             <span className="track"><span style={{ width: `${(s.risk / max) * 100}%` }} /></span>
             <span className="points">{inPoints(s.risk)}</span>

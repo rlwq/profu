@@ -1,13 +1,14 @@
 import { Progress } from "@/components/Progress";
-import { Top } from "@/components/Top";
+import { Shell } from "@/components/Shell";
+import { Subjects } from "@/components/Subjects";
 import { subjectOf } from "@/lib/subjects";
 
 export default async function Page({ searchParams }: PageProps<"/progress">) {
   const subject = subjectOf((await searchParams).subject);
   return (
-    <>
-      <Top subject={subject.id} base="/progress"><span className="medium">Мой прогресс</span></Top>
+    <Shell subject={subject.id} at="progress">
+      <Subjects subject={subject.id} base="/progress" />
       <Progress key={subject.id} subject={subject.id} />
-    </>
+    </Shell>
   );
 }

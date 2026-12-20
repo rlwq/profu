@@ -1,10 +1,9 @@
 export type SubjectId = "math" | "rom" | "hist";
 
-/** `by` goes after "пробник по". */
-export const SUBJECTS: { id: SubjectId; name: string; by: string; how: string; field: string }[] = [
-  { id: "math", name: "Математика", by: "математике", how: "Пиши решение по шагам: баллы дают и за них.", field: "Решение, каждый шаг с новой строки, в конце ответ" },
-  { id: "rom", name: "Румынский", by: "румынскому", how: "Отвечай по-румынски.", field: "Твой ответ по-румынски" },
-  { id: "hist", name: "История", by: "истории", how: "Объясняй ответы: баллы дают и за аргументы.", field: "Твой ответ" },
+export const SUBJECTS: { id: SubjectId; name: string; example: string; field: string }[] = [
+  { id: "math", name: "Mathematics", example: "teorema lui Pitagora", field: "Your solution: each step on a new line, then “Răspuns: …”" },
+  { id: "rom", name: "Romanian", example: "sinonime și antonime", field: "Your answer in Romanian" },
+  { id: "hist", name: "History", example: "Planul Marshall", field: "Your answer in Romanian" },
 ];
 
 export const subjectOf = (id: unknown) => SUBJECTS.find((s) => s.id === id) ?? SUBJECTS[0];

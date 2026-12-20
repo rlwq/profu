@@ -6,6 +6,8 @@
 
 ## Что умеет
 
+Интерфейс на английском, задания, баремы, учебники и комментарии к решениям на румынском.
+
 1. Пробник по математике, румынскому или истории: настоящие экзамены 2024, 2025 и 2026 годов.
 2. Разбор: баллы за каждый шаг официального барема и объяснение, за что они сняты.
 3. План: темы по убыванию баллов, которые ученик может потерять.
@@ -44,12 +46,12 @@ npm run dev
 
 ## Источники
 
-- Задания и баремы: [ance.gov.md](https://ance.gov.md). Названия тем наши, учитель их ещё не проверял.
+- Задания: [ance.gov.md](https://ance.gov.md), официальный румынский текст. Баремы по математике и истории переведены нами с официальных русских, учитель перевод ещё не проверял. Названия тем наши, учитель их ещё не проверял.
 - Учебники: [eduresurse.gov.md](https://www.eduresurse.gov.md).
 
 ## Exams
 
-`data/` holds nine state exams (maths, Romanian for Russian-language schools, history; main session, 2024 to 2026) with the official marking schemes from [ance.gov.md](https://ance.gov.md). Pictures are in `public/tasks/`. Topics are ours.
+`data/` holds nine state exams (maths, Romanian for Russian-language schools, history; main session, 2024 to 2026) with the marking schemes from [ance.gov.md](https://ance.gov.md). The tasks are the official Romanian text. The marking schemes of maths and history are our translation of the official Russian ones. Pictures are in `public/tasks/`. Topics are ours.
 
 ```bash
 npm run seed
@@ -59,11 +61,11 @@ checks the records and fills the exam tables of `profu.db` (SQLite, not in git).
 
 ## Grading
 
-The model gets the task, the official marking scheme and the answer, and gives points for every step. Code adds them up. In maths code also compares the final answer, so a wrong number cannot get all the points (`npm run eval:final`). For spelling in Romanian the model only writes the text without mistakes, and code compares the two and counts. `npm run eval:grade -- <model>` compares the points with ours on 42 answers: Apertus 70B gives the same total on 33 of them and is within one point on 38. The answers are ours, not real pupils', and the prompt was tuned on them.
+The model gets the task, the official marking scheme and the answer, and gives points for every step. Code adds them up. In maths code also compares the final answer, so a wrong number cannot get all the points (`npm run eval:final`). For spelling in Romanian the model only writes the text without mistakes, and code compares the two and counts. `npm run eval:grade -- <model>` compares the points with ours on 42 answers: Apertus 70B gives the same total on 31 of them and is within one point on 37. The answers are ours, not real pupils', and the prompt was tuned on them.
 
 ## Textbooks
 
-`npm run books` downloads the state textbooks for Russian-language schools (maths 8 and 9, history 9, Romanian 8 and 9), loads their text into `profu.db` for search and makes pictures of the pages. Maths pages are cut at the subheadings, the others stay whole. The search goes by words and by meaning. Meaning comes from [nomic-embed-text-v2-moe](https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe) (Apache 2.0), which runs inside the app; the script downloads it to `models/` (512 MB). The books and their text stay out of git. `npm run eval:books` checks the search on our questions.
+`npm run books` downloads the state textbooks in Romanian (maths 8 and 9, history 9, and Romanian 8 and 9 for Russian-language schools), loads their text into `profu.db` for search and makes pictures of the pages. Maths pages are cut at the subheadings, the others stay whole. The search goes by words and by meaning. Meaning comes from [nomic-embed-text-v2-moe](https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe) (Apache 2.0), which runs inside the app; the script downloads it to `models/` (512 MB). The books and their text stay out of git. `npm run eval:books` checks the search on our questions.
 
 The app does not explain anything itself: it finds the right page and shows it as it is printed, with a link.
 

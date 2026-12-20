@@ -1,15 +1,15 @@
 // Compares the pupil's final answer with the right one, so that the model cannot miss a wrong number.
 // Says nothing when it is not sure, and then the model decides alone.
 
-/** What stands after the last "Ответ". */
-const finalOf = (solution: string) => solution.match(/[\s\S]*(?<![а-яё])ответ(?![а-яё])[\s:.=–—-]*([\s\S]*)$/i)?.[1];
+/** What stands after the last "Răspuns". "Răspuns - 6" has a dash, "Răspuns: -6" a minus. */
+const finalOf = (solution: string) => solution.match(/[\s\S]*(?<!\p{L})r[ăa]spuns(?:ul)?(?!\p{L})\s*(?:[–—-]\s+)?[:.=]*\s*([\s\S]*)$/iu)?.[1];
 
 const plain = (text: string) => text
   .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2")
-  .replace(/\\sqrt\{([^{}]*)\}|sqrt\s*\(?(\d+)\)?|кор(?:ень|ня|ней)\s+из\s+(\d+)/gi, (_, a, b, c) => `√${a ?? b ?? c}`)
+  .replace(/\\sqrt\{([^{}]*)\}|sqrt\s*\(?(\d+)\)?|(?:radical|r[ăa]d[ăa]cin[ăa])\s+din\s+(\d+)/gi, (_, a, b, c) => `√${a ?? b ?? c}`)
   .replace(/\\[;, ]/g, " ").replace(/\\left|\\right|\$/g, "").replace(/[−–]/g, "-")
-  .replace(/(см|дм|мм|м)\s*(?:\^\s*\{?[23]\}?|[²³23](?!\d))/gi, "$1") // cm²
-  .replace(/([a-zа-яё])(?:_?\{?\d\}?|[₁₂])\s*(?==)/gi, "$1 ") // x₁ =
+  .replace(/(cm|dm|mm|m)\s*(?:\^\s*\{?[23]\}?|[²³23](?!\d))/gi, "$1") // cm²
+  .replace(/([a-z])(?:_?\{?\d\}?|[₁₂])\s*(?==)/gi, "$1 ") // x₁ =
   .replace(/(\d)\s*\*\s*√/g, "$1√").replace(/(\d),(\d)/g, "$1.$2");
 
 function numbers(text: string): { value: number; exact: boolean }[] {
@@ -20,8 +20,8 @@ function numbers(text: string): { value: number; exact: boolean }[] {
 }
 
 const WORDS: [RegExp, RegExp][] = [
-  [/(?<![а-яё])(?:да|поместится|войд[её]т|хватит)(?![а-яё])/i, /(?<![а-яё])(?:нет|не\s+(?:поместится|войд[её]т|хватит))(?![а-яё])/i],
-  [/убыва/i, /возраста/i],
+  [/(?<!\p{L})(?:da|[îi]ncape|va [îi]nc[ăa]pea|ajunge)(?!\p{L})/iu, /(?<!\p{L})nu(?!\p{L})/iu],
+  [/descresc/i, /(?<!des)cresc/i],
 ];
 
 export function checkFinal(right: string, solution: string): "right" | "wrong" | undefined {
@@ -41,6 +41,6 @@ export function checkFinal(right: string, solution: string): "right" | "wrong" |
   if (got.length !== want.length) return;
   const interval = /[([]\s*-?\d[^()[\]]*;[^()[\]]*[)\]]/;
   if (interval.test(a)) return a.match(interval)![0].replace(/\s/g, "") === b.match(interval)?.[0].replace(/\s/g, "") ? "right" : undefined;
-  // "12 кг пшеницы и 8 кг овса" has the right numbers in the wrong places. In a set the order means nothing.
+  // "12 kg de grâu și 8 kg de ovăz" has the right numbers in the wrong places. In a set the order means nothing.
   return a.includes("{") || want.every((w, i) => same(w, got[i])) ? "right" : undefined;
 }

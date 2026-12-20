@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/atte
   const answer = attempt?.answers.find((a) => a.number === Number(number));
   const tasks = attempt ? getTasks(attempt.examId) : [];
   const task = tasks.find((t) => t.number === Number(number));
-  if (!attempt || !answer || !task) return Response.json({ error: "Такого ответа нет." }, { status: 404 });
+  if (!attempt || !answer || !task) return Response.json({ error: "There is no such answer." }, { status: 404 });
   if (answer.grade) return Response.json(answer.grade);
 
   try {
@@ -29,10 +29,10 @@ export async function POST(request: Request, { params }: RouteContext<"/api/atte
       return Response.json(grade);
     }
     console.error("Unreadable grade:", raw.slice(0, 1000));
-    return Response.json({ error: "Модель ответила непонятно." }, { status: 502 });
+    return Response.json({ error: "The model gave an unreadable answer." }, { status: 502 });
   } catch (e) {
     if (e instanceof ProviderError) return Response.json({ error: e.message }, { status: e.status });
     console.error("Grading failed:", e);
-    return Response.json({ error: "Модель не отвечает." }, { status: 502 });
+    return Response.json({ error: "The model is not responding." }, { status: 502 });
   }
 }

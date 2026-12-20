@@ -6,7 +6,6 @@ import { callModel, type ChatMessage } from "./provider.ts";
 export type GradeTask = {
   text: string; answer: string; points: number; seen?: string | null; note?: string | null;
   sources?: { label: string; text?: string | null; seen?: string | null }[];
-  language?: "ru" | "ro";
   /** The answer in the marking scheme is only an example, and others may be right too. */
   open?: boolean | number;
   steps: { points: number; text: string; rule?: string | null }[];
@@ -14,52 +13,53 @@ export type GradeTask = {
 export type StepResult = { points: number; max: number; text: string; why: string };
 export type Grade = { points: number; steps: StepResult[] };
 
-const table = (task: GradeTask) => task.steps.map((s, i) => `Шаг ${i + 1} | баллы от 0 до ${s.points} | комментарий`).join("\n");
+const table = (task: GradeTask) => task.steps.map((s, i) => `Step ${i + 1} | points from 0 to ${s.points} | comment in Romanian`).join("\n");
 
 const context = (task: GradeTask) => [
-  ...(task.sources ?? []).map((s) => `\n\n${s.label === "text" ? "Текст" : `Источник ${s.label}`}: ${s.text ?? `(картинка) ${s.seen}`}`),
-  ...(task.seen ? [`\nНа рисунке: ${task.seen}`] : []),
-  ...(task.language === "ro" ? ["\nЭто экзамен по румынскому языку: ученик отвечает по-румынски, а комментарии ему нужны по-русски."] : []),
+  ...(task.sources ?? []).map((s) => `\n\n${s.label === "text" ? "Text" : `Source ${s.label}`}: ${s.text ?? `(picture) ${s.seen}`}`),
+  ...(task.seen ? [`\nIn the picture: ${task.seen}`] : []),
 ].join("");
 
 const VERDICTS = {
-  right: "\nИтоговый ответ ученика верный, это проверила программа. Ход решения проверь сам.\n",
-  wrong: "\nИтоговый ответ ученика неверный, это проверила программа. Найди первую ошибку: шаги до неё засчитай, последний шаг не засчитывай.\n",
+  right: "\nThe pupil's final answer is right, a program has checked it. Check the steps yourself.\n",
+  wrong: "\nThe pupil's final answer is wrong, a program has checked it. Find the first mistake: the steps before it get their points, the last step gets none.\n",
 };
 const verdict = (task: GradeTask, solution: string) => {
-  if (task.open) return `\nПрограмма посчитала: предложений в ответе ${solution.split(/[.!?…]+(?:\s|$)|\n+/).filter((s) => /\p{L}{2}/u.test(s)).length}.\n`;
+  if (task.open) return `\nA program has counted the sentences in the answer: ${solution.split(/[.!?…]+(?:\s|$)|\n+/).filter((s) => /\p{L}{2}/u.test(s)).length}.\n`;
   const final = !task.open && checkFinal(task.answer, solution);
   return final ? VERDICTS[final] : "";
 };
 
-/** A wrong final answer never gets all the points of the last step, whatever the model says. */
-function capLast(grade: Grade, task: GradeTask, solution: string): Grade {
-  const last = grade.steps.at(-1);
-  if (task.open || !last || last.points < last.max || checkFinal(task.answer, solution) !== "wrong") return grade;
-  const steps = [...grade.steps.slice(0, -1), { ...last, points: last.max - 1, why: "Итоговый ответ неверный." }];
-  return { points: grade.points - 1, steps };
+/** The last step is the final answer, and code checks numbers better than the model: a wrong one never gets all its points, a right one always does. */
+function fixLast(grade: Grade, task: GradeTask, solution: string): Grade {
+  const last = grade.steps.at(-1), final = task.open ? undefined : checkFinal(task.answer, solution);
+  // "Yes, it fits" can be a guess, so words alone do not earn the points.
+  const points = !last ? 0 : final === "wrong" ? Math.min(last.points, last.max - 1) : final === "right" && /\d/.test(task.answer) ? last.max : last.points;
+  if (!last || points === last.points) return grade;
+  const steps = [...grade.steps.slice(0, -1), { ...last, points, why: final === "wrong" ? "Răspunsul final este greșit." : "" }];
+  return { points: grade.points + points - last.points, steps };
 }
 
-export const gradePrompt = (task: GradeTask, solution: string) => `Проверь решение ученика по барему.
+export const gradePrompt = (task: GradeTask, solution: string) => `Grade a pupil's solution by the official marking scheme. The exam is in Romanian.
 
-Задание: ${task.text}${context(task)}
+Task: ${task.text}${context(task)}
 
-Барем:
-${task.open ? "Пример ответа" : "Верный ответ"}: ${task.answer}
-${task.steps.map((s, i) => `Шаг ${i + 1} (${s.points} б.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nПримечание: ${task.note}` : ""}
-${task.open ? "В примере через точку с запятой перечислены разные варианты, ученику хватит одного. Другой верный ответ тоже получает все баллы, а неверный или не по теме не получает ничего. Короткий, но верный ответ получает все баллы шага: не требуй того, чего нет в задании и в бареме. За то, чего ученик не написал, ставь 0: если нужны три пункта, а есть один, то два остальных шага получают 0, и один и тот же пункт не считай дважды. Ошибки в языке не снижают баллы." : "Любой верный способ решения получает все баллы."} Баллы только целые.
+Marking scheme:
+${task.open ? "Example of an answer" : "Right answer"}: ${task.answer}
+${task.steps.map((s, i) => `Step ${i + 1} (${s.points} p.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nNote: ${task.note}` : ""}
+${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points."} Points are whole numbers only.
 
-Решение ученика:
+Pupil's solution:
 ${solution.trim()}
 ${verdict(task, solution)}
-Сначала коротко проверь каждую строку решения. Считай только то, что ученик написал сам.
-Потом заполни таблицу, комментарии пиши для ученика:
-ИТОГ
+First check every line of the solution briefly. Count only what the pupil wrote.
+Then fill in the table:
+TOTAL
 ${table(task)}`;
 
 const cleanComment = (text: string) => text
   .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
-  .replace(/^[\s*|]*(?:комментарий:)?[\s*]*|[\s*|]+$/giu, "");
+  .replace(/^[\s*|]*(?:comment:|comentariu:)?[\s*]*|[\s*|]+$/giu, "");
 
 const letters = (text: string) => ` ${text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, " ")} `;
 
@@ -70,7 +70,7 @@ export function gradeChanges(task: GradeTask, solution: string): Grade | undefin
   const given = letters(solution);
   const steps = task.steps.map(({ points: max, text }, i) => {
     const ok = given.includes(letters(pairs[i][1])) && !given.includes(letters(pairs[i][0]));
-    return { points: ok ? max : 0, max, text, why: ok ? "" : `Нужно «${pairs[i][1]}».` };
+    return { points: ok ? max : 0, max, text, why: ok ? "" : `Trebuia „${pairs[i][1]}”.` };
   });
   return { points: steps.reduce((n, s) => n + s.points, 0), steps };
 }
@@ -79,7 +79,7 @@ export function gradeChanges(task: GradeTask, solution: string): Grade | undefin
 export function readGrade(raw: string, task: GradeTask): Grade | undefined {
   const steps: StepResult[] = [];
   for (const [i, { points: max, text }] of task.steps.entries()) {
-    const row = [...raw.matchAll(new RegExp(`^\\W*(?:Шаг\\s*)?${i + 1}\\b[^|\\n]*\\|\\W*(\\d+)[^|\\n]*(?:\\|(.*))?$`, "gim"))].at(-1);
+    const row = [...raw.matchAll(new RegExp(`^\\W*(?:(?:Step|Pasul)\\s*)?${i + 1}\\b[^|\\n]*\\|\\W*(\\d+)[^|\\n]*(?:\\|(.*))?$`, "gim"))].at(-1);
     if (!row) return;
     steps.push({ points: Math.min(Number(row[1]), max), max, text, why: cleanComment(row[2] ?? "") });
   }
@@ -98,27 +98,27 @@ export async function gradeByModel(task: GradeTask, solution: string, signal: Ab
   let grade = readGrade(raw, task);
   if (!grade && raw) {
     // On weak solutions the model sometimes talks at length and never gets to the table.
-    messages.push({ role: "assistant", content: raw }, { role: "user", content: `Теперь напиши только таблицу, без другого текста:\n${table(task)}` });
+    messages.push({ role: "assistant", content: raw }, { role: "user", content: `Now write only the table, with no other text:\n${table(task)}` });
     raw = await ask();
     grade = readGrade(raw, task);
   }
-  return { grade: grade && capLast(grade, task, solution), raw };
+  return { grade: grade && fixLast(grade, task, solution), raw };
 }
 
-export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Ученик 9 класса решал задание и потерял баллы. Объясни ему, за что.
+export const explainPrompt = (task: GradeTask, solution: string, grade: Grade) => `Un elev din clasa a 9-a a rezolvat o sarcină și a pierdut puncte. Explică-i de ce.
 
-Задание: ${task.text}${context(task)}
-${task.open ? "Пример ответа" : "Верный ответ"}: ${task.answer}
+Sarcina: ${task.text}${context(task)}
+${task.open ? "Exemplu de răspuns" : "Răspunsul corect"}: ${task.answer}
 
-Решение ученика:
+Rezolvarea elevului:
 ${solution.trim()}
 
-Баллы сняты за шаги:
-${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Шаг ${i + 1}: ${s.text}`] : [])).join("\n")}
+Puncte pierdute la pașii:
+${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1}: ${s.text}`] : [])).join("\n")}
 
-На каждый из этих шагов напиши одну строку: одно-два коротких предложения на «ты». Скажи, что не так именно в его решении, и что сделать, чтобы исправить. Не хвали и не повторяй название шага.
-Ответь только такими строками:
-${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Шаг ${i + 1} | объяснение`] : [])).join("\n")}`;
+Pentru fiecare dintre acești pași scrie un singur rând, în română: una-două propoziții scurte, la persoana a doua („tu”). Spune ce nu este corect anume în rezolvarea lui și ce trebuie să facă pentru a corecta. Nu lăuda și nu repeta denumirea pasului.
+Răspunde doar cu astfel de rânduri:
+${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1} | explicație`] : [])).join("\n")}`;
 
 /** Replaces the comments of the steps that lost points. The points stay as they are. */
 export async function explainLost(task: GradeTask, solution: string, grade: Grade, signal: AbortSignal, model?: string): Promise<Grade> {
@@ -129,7 +129,7 @@ export async function explainLost(task: GradeTask, solution: string, grade: Grad
   }, signal);
   const raw: string = (await res.json()).choices?.[0]?.message?.content ?? "";
   const steps = grade.steps.map((s, i) => {
-    const line = s.points < s.max && raw.match(new RegExp(`^\\W*Шаг\\s*${i + 1}\\b[^|\\n]*\\|(.+)$`, "im"))?.[1];
+    const line = s.points < s.max && raw.match(new RegExp(`^\\W*Pasul\\s*${i + 1}\\b[^|\\n]*\\|(.+)$`, "im"))?.[1];
     return line ? { ...s, why: cleanComment(line) } : s;
   });
   return { ...grade, steps };
@@ -173,7 +173,7 @@ export async function gradeMistakes(task: GradeTask, text: string, share: number
   const [{ points: max, text: name }] = task.steps;
   const table = Math.max(0, max - Math.floor(count / 4)); // 0-3 mistakes cost nothing, then every four cost a point
   const points = share <= 0.5 ? Math.floor(table / 2) : table;
-  const list = found.slice(0, 12).map((f) => (f.wrong && f.right ? `${f.wrong} → ${f.right}` : f.right ? `пропущено «${f.right}»` : `лишнее «${f.wrong}»`)).join("; ");
-  const why = [count ? `Ошибок: ${count}. ${list}${found.length > 12 ? " и другие" : ""}.` : "", share <= 0.5 ? "Написана только половина работы, поэтому баллов вдвое меньше." : ""].filter(Boolean).join(" ");
+  const list = found.slice(0, 12).map((f) => (f.wrong && f.right ? `${f.wrong} → ${f.right}` : f.right ? `lipsește „${f.right}”` : `în plus „${f.wrong}”`)).join("; ");
+  const why = [count ? `Greșeli: ${count}. ${list}${found.length > 12 ? " și altele" : ""}.` : "", share <= 0.5 ? "Este scrisă doar jumătate din lucrare, de aceea punctele se împart la doi." : ""].filter(Boolean).join(" ");
   return { grade: { points, steps: [{ points, max, text: name, why }] }, raw };
 }

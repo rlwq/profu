@@ -11,12 +11,12 @@ export const same = (a: string, b: string) => clean(a) === clean(b) || Math.abs(
 export function gradeBlanks(task: GradeTask, right: string[], given: string[]): Grade {
   const steps = task.steps.map((s, i) => {
     const ok = same(given[i] ?? "", right[i]);
-    return { points: ok ? s.points : 0, max: s.points, text: s.text, why: ok ? "Верно." : given[i]?.trim() ? "Неверный ответ." : "Нет ответа." };
+    return { points: ok ? s.points : 0, max: s.points, text: s.text, why: ok ? "Corect." : given[i]?.trim() ? "Răspuns greșit." : "Fără răspuns." };
   });
   return { points: steps.reduce((n, s) => n + s.points, 0), steps };
 }
 
 export const gradeEmpty = (task: GradeTask): Grade => ({
   points: 0,
-  steps: task.steps.map((s) => ({ points: 0, max: s.points, text: s.text, why: "Нет решения." })),
+  steps: task.steps.map((s) => ({ points: 0, max: s.points, text: s.text, why: "Fără rezolvare." })),
 });

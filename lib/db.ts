@@ -25,7 +25,7 @@ if (!db.prepare("SELECT 1 FROM pragma_table_info('attempts') WHERE name = 'paren
 
 export async function findNotes(subject: SubjectId, question: string) {
   // The plan asks about a topic in these words, and only the topic matters.
-  const topic = question.match(/^Объясни мне тему «(.+)»$/)?.[1] ?? question;
+  const topic = question.match(/^Show me the topic “(.+)”$/)?.[1] ?? question;
   const words = TOPIC_WORDS[topic] ?? topic;
   return findPages(db, subject, words, await embed("query", words)).map(toNote);
 }
@@ -36,7 +36,7 @@ export type FullTask = Omit<GradeTask, "sources"> & {
   number: number; topic: string; blanks?: Blank[]; image: string | null; caption: string | null; whole: boolean; sources: (PupilSource & { seen: string | null })[];
 };
 
-export type Exam = { id: string; subject: SubjectId; year: number; minutes: number; points: number; language: "ru" | "ro" };
+export type Exam = { id: string; subject: SubjectId; year: number; minutes: number; points: number; language: "ro" };
 export const getExam = (id: string) => db.prepare("SELECT id, subject, year, minutes, points, language FROM exams WHERE id = ?").get(id) as Exam | undefined;
 /** The newest first. */
 export const getExams = (subject: SubjectId) =>
@@ -52,7 +52,7 @@ function toTask({ id, blanks, whole, ...row }: TaskRow): FullTask {
 
 /** Full tasks with right answers and marking schemes. Never send them to the browser as they are. */
 export const getTasks = (examId: string) =>
-  (db.prepare("SELECT t.*, e.language, e.subject <> 'math' AS open FROM tasks t JOIN exams e ON e.id = t.exam_id WHERE exam_id = ? ORDER BY number").all(examId) as TaskRow[]).map(toTask);
+  (db.prepare("SELECT t.*, e.subject <> 'math' AS open FROM tasks t JOIN exams e ON e.id = t.exam_id WHERE exam_id = ? ORDER BY number").all(examId) as TaskRow[]).map(toTask);
 
 /** What the pupil may see before the task is graded: no answers, marking schemes or picture descriptions. */
 export const forPupil = ({ number, points, text, image, caption, blanks, whole, sources }: FullTask) => ({
