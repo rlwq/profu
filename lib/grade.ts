@@ -47,7 +47,7 @@ Task: ${task.text}${context(task)}
 Marking scheme:
 ${task.open ? "Example of an answer" : "Right answer"}: ${task.answer}
 ${task.steps.map((s, i) => `Step ${i + 1} (${s.points} p.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nNote: ${task.note}` : ""}
-${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points."} Points are whole numbers only.
+${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points. The pupil types in a plain text box (for example d or D for Δ, sqrt for √, 3(-4) for 3·(-4)): accept plain-text notation and give full points for a step whose value is right, even if a later line makes a mistake."} Points are whole numbers only.
 
 Pupil's solution:
 ${solution.trim()}
@@ -59,7 +59,8 @@ ${table(task)}`;
 
 const cleanComment = (text: string) => text
   .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
-  .replace(/^[\s*|]*(?:comment:|comentariu:)?[\s*]*|[\s*|]+$/giu, "");
+  .replace(/^[\s*|]*(?:comment:|comentariu:)?[\s*]*|[\s*|]+$/giu, "")
+  .replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 
 const letters = (text: string) => ` ${text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z]+/g, " ")} `;
 
@@ -113,11 +114,11 @@ ${task.open ? "Exemplu de răspuns" : "Răspunsul corect"}: ${task.answer}
 Rezolvarea elevului:
 ${solution.trim()}
 
-Puncte pierdute la pașii:
-${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1}: ${s.text}`] : [])).join("\n")}
+Pașii baremului:
+${grade.steps.map((s, i) => `Pasul ${i + 1} (${s.points === s.max ? "corect" : "puncte pierdute"}): ${s.text}`).join("\n")}
 
-Pentru fiecare dintre acești pași scrie un singur rând, în română: una-două propoziții scurte, la persoana a doua („tu”). Spune ce nu este corect anume în rezolvarea lui și ce trebuie să facă pentru a corecta. Nu lăuda și nu repeta denumirea pasului.
-Răspunde doar cu astfel de rânduri:
+Verifică mai întâi pe scurt fiecare rând al rezolvării ca să găsești exact unde apare eroarea (de exemplu la radical, la semn sau la fracție; notațiile simple ca d, sqrt, 3(-4) sunt corecte).
+Apoi, doar pentru pașii cu puncte pierdute, scrie câte un singur rând în română (una-două propoziții scurte, la persoana a doua „tu”): spune ce a calculat greșit și cât trebuia să obțină. Nu lăuda și nu repeta denumirea pasului:
 ${grade.steps.flatMap((s, i) => (s.points < s.max ? [`Pasul ${i + 1} | explicație`] : [])).join("\n")}`;
 
 /** Replaces the comments of the steps that lost points. The points stay as they are. */
