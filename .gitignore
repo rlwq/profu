@@ -1,6 +1,6 @@
 node_modules/
 .next/
-out/
+/out/
 next-env.d.ts
 *.tsbuildinfo
 .env*
@@ -11,7 +11,6 @@ __pycache__/
 *.gguf
 *.safetensors
 models/
-evals/out/
 *.db
 *.db-*
 

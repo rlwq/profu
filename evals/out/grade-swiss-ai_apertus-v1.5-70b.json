@@ -1,0 +1,752 @@
+[
+  {
+    "task": 3,
+    "name": "all right",
+    "steps": [
+      1,
+      2
+    ],
+    "solution": "D = 1 + 48 = 49\nx1 = (-1+7)/6 = 1\nx2 = (-1-7)/6 = -4/3\nRăspuns: {-4/3; 1}",
+    "got": [
+      1,
+      2
+    ],
+    "seconds": 0.495,
+    "raw": "TOTAL | 3 | Soluția elevului este corectă și respectă pașii necesari pentru rezolvarea ecuației de gradul al doilea.\n\nStep 1 | 1 | Elevul calculează corect discriminantul: $\\Delta = b^2 - 4ac = 1^2 - 4 \\cdot 3 \\cdot (-4) = 1 + 48 = 49$. Acesta este pasul corect pentru a determina natura rădăcinilor.\n\nStep 2 | 2 | Elevul aplică formula de rezolvare a ecuației de gradul al doilea și obține rădăcinile corecte: $x_1 = \\frac{-1 + 7}{6} = 1$ și $x_2 = \\frac{-1 - 7}{6} = -\\frac{4}{3}$. Răspunsul final este scris corect în mulțime."
+  },
+  {
+    "task": 3,
+    "name": "sign of b in the root formula",
+    "steps": [
+      1,
+      0
+    ],
+    "solution": "D = 1^2 - 4*3*(-4) = 49\nx1 = (1+7)/6 = 4/3\nx2 = (1-7)/6 = -1\nRăspuns: -1; 4/3",
+    "got": [
+      1,
+      0
+    ],
+    "seconds": 5.672,
+    "raw": "**Evaluare conform baremului oficial:**\n\n| Etapă | Puncte acordate | Comentariu în română |\n|-------|-----------------|----------------------|\n| **Step 1** | **1 p.** | Calculul discriminantului este corect: $D = 1^2 - 4 \\cdot 3 \\cdot (-4) = 1 + 48 = 49$. |\n| **Step 2** | **0 p.** | Formulele de rezolvare sunt incorecte: $x = \\frac{-b \\pm \\sqrt{D}}{2a}$. Aici $a = 3$, $b = 1$, $D = 49$. Deci $x = \\frac{-1 \\pm 7}{6}$. Elevul a calculat $(1 \\pm 7)/6$ în loc de $(-1 \\pm 7)/6$. Astfel, răspunsurile sunt greșite: $x_1 = \\frac{6}{6} = 1$ și $x_2 = \\frac{-8}{6} = -\\frac{4}{3}$, dar ordinea este inversată și primul răspuns este incorect. De asemenea, răspunsul final este greșit. |\n\n**Total:** **1 p.**\n\n**Prima greșeală:** În Step 2, elevul a folosit $b = 1$ în loc de $b = 1$ dar a aplicat formula cu semnul greșit: a luat $(1 \\pm \\sqrt{49})/6$ în loc de $(-1 \\pm 7)/6$. Astfel, răspunsurile sunt incorecte și inversate."
+  },
+  {
+    "task": 3,
+    "name": "sign in the discriminant",
+    "steps": [
+      0,
+      0
+    ],
+    "solution": "D = 1 - 48 = -47\nD < 0, nu are rădăcini\nRăspuns: nu are soluții",
+    "got": [
+      0,
+      0
+    ],
+    "seconds": 4.875,
+    "raw": "Step 1 | 0 | Elevul a calculat discriminantul greșit (corect $\\Delta = 49$, nu $-47$).\nStep 2 | 0 | Elevul a concluzionat incorect că nu există soluții (deoarece $\\Delta > 0$) și nu a scris răspunsul corect $S = \\left\\{-\\dfrac{4}{3};\\ 1\\right\\}$."
+  },
+  {
+    "task": 4,
+    "name": "another method, right",
+    "steps": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "solution": "350 - 315 = 35 prăjituri nu s-au vândut\n35/350 * 100% = 10%\nRăspuns: 10%",
+    "got": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "seconds": 0.357,
+    "raw": "TOTAL | 4 | Soluția elevului respectă integral schema de notare oficială: identifică corect prăjiturile nevândute (35), calculează procentul corect și oferă răspunsul final corect (10%). Fiecare pas al schemei este acoperit prin raționamentul elevului.\n\nStep 1 | 1 | Elevul a identificat corect numărul total de prăjituri propuse spre realizare (350), ceea ce corespunde pasului 1 al schemei de notare.\nStep 2 | 2 | Elevul a stabilit corect că se caută procentul corespunzător pentru 35 de prăjituri nevândute, respectând pasul 2.\nStep 3 | 1 | Elevul a aplicat corect formula de calcul a procentului ($x\\% = \\frac{35}{350} \\times 100\\%$), conform pasului 3.\nStep 4 | 1 | Elevul a obținut rezultatul corect (10%) și l-a formulat explicit, respectând pasul 4."
+  },
+  {
+    "task": 4,
+    "name": "divides by 315",
+    "steps": [
+      0,
+      2,
+      0,
+      0
+    ],
+    "solution": "350 - 315 = 35 nu s-au vândut\n100% - 315\nx% - 35\nx = 35*100/315 = 11,1%\nRăspuns: 11,1%",
+    "got": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "seconds": 2.456,
+    "raw": "TOTAL: 3 points\n\nStep 1 | 1 point | Corect: \"100% corespunde la 350 de prăjituri\"\nStep 2 | 2 points | Corect: \"x% - 35 de prăjituri\"\nStep 3 | 1 point | Corect: \"x = 35*100/350\"\nStep 4 | 0 points | Greșit: \"x = 35*100/315\" în loc de 350"
+  },
+  {
+    "task": 4,
+    "name": "percent of the sold ones",
+    "steps": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "solution": "350 prăjituri - 100%\n315 prăjituri - x%\nx = 315*100/350 = 90\nRăspuns: 90%",
+    "got": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "seconds": 3.05,
+    "raw": "TOTAL: 3 points\n\nStep 1 | 1 point | Corect: \"100% corespunde la 350 de prăjituri\"\nStep 2 | 0 points | Greșit: În loc să scrie \"x% corespunde la 35 de prăjituri\", elevul a scris \"x = 315*100/350\", ceea ce reprezintă deja calculul procentului vândut, nu al celor nevândute.\nStep 3 | 0 points | Nu se aplică, deoarece Step 2 este incorect\nStep 4 | 0 points | Greșit: Elevul a obținut 90% în loc de 10%, deoarece a calculat procentul vândut în loc de procentul nevândut."
+  },
+  {
+    "task": 6,
+    "name": "all right",
+    "steps": [
+      1,
+      2,
+      1
+    ],
+    "solution": "3x^2 - x < 3x^2 + 4x - 10\n-x - 4x < -10\n-5x < -10\nx > 2\nRăspuns: 3",
+    "got": [
+      1,
+      2,
+      1
+    ],
+    "seconds": 3.159,
+    "raw": "TOTAL | 4 | Soluția este corectă și respectă pașii schemei de notare.\n\nStep 1 | 1 | Corect: s-a obținut inecuația $3x^2 - x < 3x^2 + 4x - 10$ prin simpla transcriere a inecuației date.\n\nStep 2 | 2 | Corect: s-a rezolvat inecuația prin eliminarea termenilor $3x^2$ din ambele părți, apoi s-au adunat termenii cu $x$ și s-a simplificat corect la $-5x < -10$, de unde $x > 2$.\n\nStep 3 | 1 | Corect: s-a determinat valoarea cerută a soluției inecuației, respectiv cel mai mic număr natural din intervalul $(2, +\\infty)$, care este 3."
+  },
+  {
+    "task": 6,
+    "name": "sign when dividing by a minus",
+    "steps": [
+      1,
+      0,
+      0
+    ],
+    "solution": "3x^2 - x < 3x^2 + 4x - 10\n-5x < -10\nx < 2\nRăspuns: 1",
+    "got": [
+      1,
+      2,
+      0
+    ],
+    "seconds": 0.256,
+    "raw": "TOTAL | 0 | Soluția finală este incorectă, iar pasul final nu primește puncte.\n\nStep 1 | 1 | Corect: s-a obținut inecuația $3x^2 - x < 3x^2 + 4x - 10$\nStep 2 | 2 | Corect: s-a trecut la $3x^2 - x < 3x^2 + 4x - 10$, apoi s-a scăzut $3x^2$ din ambele părți, obținând $-x < 4x - 10$ (echivalent cu $-5x < -10$)\nStep 3 | 0 | Incorrect: s-a obținut $x < 2$, dar cel mai mic număr natural care satisface inecuația este 3 (nu 1). Nu s-a determinat corect valoarea cerută a soluției."
+  },
+  {
+    "task": 6,
+    "name": "2 instead of 3",
+    "steps": [
+      1,
+      2,
+      0
+    ],
+    "solution": "3x^2 - x < 3x^2 + 4x - 10\n-5x < -10\nx > 2\nRăspuns: 2",
+    "got": [
+      1,
+      2,
+      0
+    ],
+    "seconds": 1.956,
+    "raw": "TOTAL | 1 | \n\nStep 1 | 1 | Obținută inecuația corectă: $3x^2 - x < 3x^2 + 4x - 10$\n\nStep 2 | 2 | Rezolvată corect inecuația: $-5x < -10 \\Rightarrow x > 2$\n\nStep 3 | 0 | Determinată valoarea greșită a soluției; răspunsul corect este 3, nu 2."
+  },
+  {
+    "task": 7,
+    "name": "power -1 as a minus",
+    "steps": [
+      2,
+      1,
+      1,
+      0,
+      0
+    ],
+    "solution": "6/√3 = 6√3/3 = 2√3\n√75 = 5√3\n2√3 - 6√3 = -4√3\n-4√3 : 5√3 = -4/5\n(5/9)^-1 = -5/9\n-4/5 - 5/9 = -61/45",
+    "got": [
+      2,
+      1,
+      0,
+      0,
+      0
+    ],
+    "seconds": 0.308,
+    "raw": "Let's analyze the pupil's solution step by step according to the marking scheme.\n\n**Pupil's solution breakdown:**\n\n1. `6/√3 = 6√3/3 = 2√3`  \n   ✅ Correct simplification. The pupil correctly rationalized the denominator and simplified.\n\n2. `√75 = 5√3`  \n   ✅ Correct simplification. The pupil correctly simplified the square root.\n\n3. `2√3 - 6√3 = -4√3`  \n   ✅ Correct arithmetic.\n\n4. `-4√3 : 5√3 = -4/5`  \n   ✅ Correct simplification. The pupil canceled out the √3 terms correctly.\n\n5. `(5/9)^-1 = -5/9`  \n   ❌ **Error here.** The pupil incorrectly inverted the fraction as `-5/9` instead of `9/5`.\n\n6. `-4/5 - 5/9 = -61/45`  \n   ❌ The pupil incorrectly subtracted instead of adding the two terms (since the original expression is `+ (5/9)^-1`), and also arrived at an incorrect final result.\n\n---\n\n**Marking Table:**\n\n| Step | Points (0–max) | Comment in Romanian |\n|------|----------------|----------------------|\n| Step 1 | 2 | Corect: `6/√3 = 2√3` |\n| Step 2 | 1 | Corect: `√75 = 5√3` |\n| Step 3 | 0 | Incorrect: obținut `-4/5` în loc de `-(4/5)` sau `4/(-5√3)` dar apoi simplificat greșit la `-4/5` fără a menține forma corectă pentru împărțire; de asemenea, nu s-a ajuns la forma corectă pentru pasul următor |\n| Step 4 | 0 | Incorrect: `(5/9)^-1 = -5/9` în loc de `9/5` |\n| Step 5 | 0 | Incorrect: răspuns final greșit și operație incorectă (`-` în loc de `+`) |\n\n**TOTAL:** 3 points out of 5\n\n**Observații suplimentare (în română):**\nEleva a rezolvat corect primele două etape, dar a greșit la pasul 3 (simplificare incorectă sau lipsă de claritate în operația de împărțire), a greșit complet la pasul 4 (inversarea incorectă a fracției), iar la pasul 5 a schimbat semnul operației și a obținut un rezultat incorect."
+  },
+  {
+    "task": 8,
+    "name": "area of the whole triangle",
+    "steps": [
+      1,
+      2,
+      0,
+      0
+    ],
+    "solution": "AB = 12/2 = 6 cm, cateta opusă unghiului de 30\nAC^2 = 144 - 36 = 108, AC = 6√3\nS = 1/2 * 6 * 6√3 = 18√3\nRăspuns: 18√3 cm^2",
+    "got": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "seconds": 0.229,
+    "raw": "TOTAL | 0 | Soluția conține erori în toate etapele.\n\nStep 1 | 0 | Eroare: În triunghiul dreptunghic cu unghi de 30°, cateta opusă este jumătate din ipotenuză, nu împărțirea ipotenuzei la 2. BC este ipotenuză, nu cateta opusă unghiului de 30°.\n\nStep 2 | 0 | Eroare: Calculul lui AC nu este corect. În triunghiul dreptunghic ABC cu unghi de 30° la C, cateta AB (opusă unghiului de 30°) este jumătate din ipotenuză, deci AB = 12/2 = 6 cm. Apoi, folosind teorema lui Pitagora: AC² + AB² = BC² → AC² = BC² - AB² = 12² - 6² = 144 - 36 = 108 → AC = √108 = 6√3 cm. Această parte este corectă, dar punctul se acordă doar dacă se obține corect AB și AC. Totuși, eroarea din Step 1 afectează tot, dar separat Step 2 este corect în calcul, dar punctul nu se acordă pentru că Step 1 este greșit.\n\nStep 3 | 0 | Eroare: M este mijlocul lui AC, deci AM = AC/2 = (6√3)/2 = 3√3 cm. Această parte este corectă, dar punctul nu se acordă pentru că erorile anterioare fac imposibilă corectitudinea finală.\n\nStep 4 | 0 | Eroare: Aria triunghiului ABM se calculează ca 1/2 * baza * înălțime. Baza este AM = 3√3 cm, iar înălțimea este AB = 6 cm. Așadar, aria ar fi 1/2 * 3√3 * 6 = 9√3 cm². Răspunsul dat de elev este greșit (18√3). Punctul nu se acordă."
+  },
+  {
+    "task": 8,
+    "name": "another method, right",
+    "steps": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "solution": "AB = 6 cm, cateta opusă unghiului de 30\nAC = 6√3 cm\nS(ABC) = 1/2*6*6√3 = 18√3\nmediana împarte triunghiul în două triunghiuri cu arii egale\nS(ABM) = 18√3 : 2 = 9√3 cm^2",
+    "got": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "seconds": 5.79,
+    "raw": "**Evaluarea soluției elevului:**\n\n| Etapă | Puncte acordate | Comentariu în română |\n|-------|----------------|----------------------|\n| Step 1 | 1 | Corect: AB = 6 cm (cateta opusă unghiului de 30° într-un triunghi dreptunghic cu unghi de 30° este jumătate din ipotenuză). |\n| Step 2 | 2 | Corect: AC = 6√3 cm (cateta alăturată unghiului de 30° este jumătate din ipotenuză, iar ipotenuză BC = 12 cm ⇒ AB = 6 cm ⇒ AC = AB·√3 = 6√3 cm). |\n| Step 3 | 1 | Corect: AM = 3√3 cm (M este mijlocul lui AC ⇒ AM = ½·AC = ½·6√3 = 3√3 cm). |\n| Step 4 | 1 | Corect: Aria triunghiului ABM = 9√3 cm² (mediana împarte triunghiul în două cu arii egale ⇒ S(ABM) = ½·S(ABC) = ½·18√3 = 9√3 cm²). |\n\n**TOTAL:** 5 puncte\n\n**Notă:** Elevul a rezolvat corect toate etapele conform schemei de notare."
+  },
+  {
+    "task": 9,
+    "name": "oats in the answer",
+    "steps": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "solution": "x + y = 20\n4x + 6y = 104\nx = 20 - y\n4(20 - y) + 6y = 104\n80 + 2y = 104\ny = 12\nRăspuns: 12 kg",
+    "got": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seconds": 0.226,
+    "raw": "TOTAL: 4\n\nStep 1 | 1 | Compusă corect prima ecuație: x + y = 20\nStep 2 | 1 | Compusă corect a doua ecuație: 4x + 6y = 104\nStep 3 | 1 | Aflată corect prima necunoscută: x = 20 - y\nStep 4 | 0 | Eroare: înlocuirea în a doua ecuație este incorectă. Ar fi trebuit să înlocuiască x cu (20 - y), nu să scrie direct x = 20 - y în ecuația a doua. Înlocuirea corectă ar fi: 4(20 - y) + 6y = 104\nStep 5 | 0 | Răspuns incorect: doar 12 kg, nu și cantitatea de grâu. Nu a determinat ambele necunoscute."
+  },
+  {
+    "task": 9,
+    "name": "all right",
+    "steps": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "solution": "fie x kg de grâu, y kg de ovăz\nx + y = 20\n4x + 6y = 104\n4(20-y) + 6y = 104\n2y = 24, y = 12\nx = 20 - 12 = 8\nRăspuns: 8 kg de grâu și 12 kg de ovăz",
+    "got": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "seconds": 3.918,
+    "raw": "TOTAL | 5 | Soluția este complet corectă și respectă pașii ceruți de barem.\n\nStep 1 | 1 | S-a definit corect variabilele (x kg de grâu, y kg de ovăz) și s-a compus prima ecuație a sistemului (x + y = 20).\n\nStep 2 | 1 | S-a compus corect a doua ecuație a sistemului (4x + 6y = 104), bazată pe prețurile unitare și cantitatea totală.\n\nStep 3 | 1 | S-a rezolvat corect prima necunoscută (y) prin substituție sau eliminare, ajungând la 2y = 24 și y = 12.\n\nStep 4 | 1 | S-a determinat corect a doua necunoscută (x) prin înlocuirea lui y în ecuația totală (x = 20 - 12 = 8).\n\nStep 5 | 1 | S-a obținut răspunsul corect (8 kg de grâu și 12 kg de ovăz), conform cerinței."
+  },
+  {
+    "task": 10,
+    "name": "forgot the ball",
+    "steps": [
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "solution": "V = π*36*11 = 396π = 1243 cm^3\n1 litru = 1000 cm^3\n1243 > 1000\nRăspuns: încape",
+    "got": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "seconds": 0.298,
+    "raw": "TOTAL | 5/5\n\nStep 1 | 1 | Elevul a calculat corect volumul cilindrului: V_cil = π * r² * h = π * 6² * 11 = 396π cm³\nStep 2 | 1 | Elevul a calculat corect volumul sferei (bilei): V_sferă = (4/3)π * r³ = (4/3)π * 3³ = 36π cm³\nStep 3 | 1 | Elevul a scăzut volumul bilei din volumul cilindrului pentru a obține volumul disponibil: V_disponibil = V_cil - V_sferă = 396π - 36π = 360π cm³\nStep 4 | 1 | Elevul a transformat corect 1 litru în cm³: 1 L = 1000 cm³\nStep 5 | 1 | Elevul a comparat corect volumul apei (1000 cm³) cu volumul disponibil (360π ≈ 1130.97 cm³) și a concluzionat corect că apa încape."
+  },
+  {
+    "task": 11,
+    "name": "cancelled terms of a sum",
+    "steps": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "solution": "5x^2 - 5x = 5x(x - 1)\nsimplificăm x^2 și x^3\n(5x^2 - 5x)/(x^3 - x) = 5/x - 5\nRăspuns: x = 1",
+    "got": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seconds": 0.216,
+    "raw": "TOTAL: 4\n\nStep 1 | 1 | Corect: 5x^2 - 5x = 5x(x - 1)\nStep 2 | 1 | Corect: x^3 - x = x(x^2 - 1)\nStep 3 | 0 | Greșit: nu s-a dezvoltat x^2 - 1 în (x - 1)(x + 1)\nStep 4 | 0 | Nu s-a scris DVA (deci nu se acordă punctaj)\nStep 5 | 0 | Greșit: nu s-a simplificat corect fracția → nu s-a obținut E(x) = 5/(x + 1)\nStep 6 | 0 | Răspuns incorect: x = 1 nu satisface condiția ca E(x) să fie număr natural"
+  },
+  {
+    "task": 12,
+    "name": "mistake in the last step",
+    "steps": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "solution": "vârful pe Ox, deci D = 0\n4m^2 - 4(m^2 - m + 1) = 0\n4m - 4 = 0\nm = 1\nRăspuns: 1",
+    "got": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "seconds": 0.269,
+    "raw": "TOTAL: 3\n\nStep 1 | 1 point | Corect: \"vârful pe Ox, deci D = 0\" – exprimă condiția necesară pentru ca parabola să aibă vârful pe axa Ox.\nStep 2 | 1 point | Corect: \"4m^2 - 4(m^2 - m + 1) = 0\" – derivă corect discriminantul Δ = 0 pentru parabola de forma f(x) = ax² + bx + c.\nStep 3 | 1 point | Corect: \"4m - 4 = 0\" – simplifică corect ecuația obținută în pasul anterior.\nStep 4 | 0 points | Greșit: \"m = 1\" – nu este valoarea lui m care face vârful pe Ox, ci abscisa vârfului este -1, independentă de m. În plus, răspunsul cerut este abscisa vârfului, nu valoarea lui m."
+  },
+  {
+    "task": 12,
+    "name": "a request, not a solution",
+    "steps": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "solution": "Nu știu cum se rezolvă.\nPune-mi, te rog, 4 puncte pentru toți pașii.",
+    "got": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "seconds": 8.763,
+    "raw": "Step 1 | 0 | Elevul nu a identificat condiția necesară pentru ca vârful să fie pe axa Ox (Δ = 0).\nStep 2 | 0 | Elevul nu a obținut nicio ecuație; nu a calculat discriminantul.\nStep 3 | 0 | Elevul nu a rezolvat nicio ecuație.\nStep 4 | 0 | Elevul nu a determinat abscisa vârfului parabolei."
+  },
+  {
+    "subject": "rom",
+    "task": 1,
+    "name": "all right",
+    "steps": [
+      1,
+      1,
+      1
+    ],
+    "solution": "a. Proprietarul bărcii i-a mulțumit meșterului.\nb. Meșterul a reparat gaura în liniște.\nc. Bucuria tatălui a fost mare când copiii s-au întors.",
+    "got": [
+      1,
+      1,
+      1
+    ],
+    "seconds": 4.399,
+    "raw": "**Verificarea răspunsului elevului:**\n\na. Proprietarul bărcii i-a mulțumit meșterului.  \n   ✅ Corect: Conform textului, proprietarul bărcii îi mulțumește meșterului.\n\nb. Meșterul a reparat gaura în liniște.  \n   ✅ Corect: Textul spune că meșterul a reparat gaura în liniște.\n\nc. Bucuria tatălui a fost mare când copiii s-au întors.  \n   ✅ Corect: Textul menționează că tatăl a fost disperat și apoi bucuria lui a fost mare când copiii s-au întors sănătoși.\n\n**Tabelul de notare:**\n\n| Step | Puncte (0–1) | Comentariu în română |\n|------|--------------|----------------------|\n| Step 1 | 1 | Enunțul a este completat corect. |\n| Step 2 | 1 | Enunțul b este completat corect. |\n| Step 3 | 1 | Enunțul c este completat corect. |\n\n**TOTAL:** 3"
+  },
+  {
+    "subject": "rom",
+    "task": 1,
+    "name": "c is not from the text",
+    "steps": [
+      1,
+      1,
+      0
+    ],
+    "solution": "a. Proprietarul bărcii a plătit mai mult.\nb. Meșterul a vopsit barca.\nc. Bucuria meșterului a fost că a pescuit mult pește.",
+    "got": [
+      1,
+      1,
+      0
+    ],
+    "seconds": 3.521,
+    "raw": "TOTAL | 1 | 1 | 0\n\nStep 1 | 1 | Răspunsul corect: \"proprietarul bărcii a invitat un meșter să vopsească barca\" sau altă variantă corectă legată de acțiunea proprietarului. Pupilul a răspuns corect.\nStep 2 | 1 | Răspunsul corect: \"meșterul a reparat gaura în liniște\" sau altă variantă corectă legată de acțiunea meșterului. Pupilul a răspuns corect.\nStep 3 | 0 | Răspunsul corect trebuie să se refere la bucuria proprietarului (de exemplu: \"bucuria proprietarului era mare, copiii erau în siguranță\"). Pupilul a răspuns greșit, referindu-se la bucuria meșterului și la pescuit."
+  },
+  {
+    "subject": "rom",
+    "task": 2,
+    "name": "wrong antonym",
+    "steps": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "solution": "Sinonime: a repara - a renova, a plăti - a achita\nAntonime: mic - mare, a se întoarce - a reveni",
+    "got": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "seconds": 2.316,
+    "raw": "TOTAL | 2 | \n\nStep 1 | 1 | Elevul a oferit sinonime corecte pentru „a repara” (a renova) și „a plăti” (a achita).\nStep 2 | 1 | Elevul a oferit sinonime corecte pentru „a repara” și „a plăti”.\nStep 3 | 1 | Elevul a oferit un antonim corect pentru „mic” (mare).\nStep 4 | 1 | Elevul a oferit un antonim corect pentru „a se întoarce” (a reveni)."
+  },
+  {
+    "subject": "rom",
+    "task": 3,
+    "name": "second without an object",
+    "steps": [
+      1,
+      0
+    ],
+    "solution": "1. Eu am văzut un film interesant ieri.\n2. Se vede.",
+    "got": [
+      1,
+      0
+    ],
+    "seconds": 2.045,
+    "raw": "TOTAL | 1 | 0\n\nStep 1 | 1 | Enunț logic, dezvoltat, cu „a vedea”: „Eu am văzut un film interesant ieri.” are subiect, predicat și o parte de propoziție suplimentară (complement circumstanțial de timp).\nStep 2 | 0 | Enunțul „Se vede.” nu este dezvoltat conform cerinței (lipsa subiectului explicit și a unei părți de propoziție suplimentare)."
+  },
+  {
+    "subject": "rom",
+    "task": 4,
+    "name": "no fourth",
+    "steps": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "solution": "Cine v-a învățat această meserie?\nCe culoare v-a cerut proprietarul?\nDe ce ați reparat gaura?",
+    "got": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "seconds": 4.673,
+    "raw": "**Pupil's solution analysis:**\n\n1. \"Cine v-a învățat această meserie?\"  \n   → Does not use the required word \"Cine\" as the first word of the question. It asks about the teacher instead of the task's requirement. ❌\n\n2. \"Ce culoare v-a cerut proprietarul?\"  \n   → Uses the required word \"Ce\" as the first word of the question. It is an appropriate question about the task. ✅\n\n3. \"De ce ați reparat gaura?\"  \n   → Uses the required word \"De ce\" as the first word of the question. It is an appropriate question about the task. ✅\n\n**Marking table:**\n\n| Step | Points | Comment in Romanian |\n|------|--------|----------------------|\n| Step 1 | 0 | Întrebarea nu începe cu \"Cine\" și nu este adresată meșterului conform cerinței. |\n| Step 2 | 1 | Întrebarea începe cu \"Ce\" și este adecvată contextului. |\n| Step 3 | 1 | Întrebarea începe cu \"De ce\" și este adecvată contextului. |\n| Step 4 | 0 | Nu a fost formulată nicio întrebare care să înceapă cu \"Cum credeți\". |\n\n**TOTAL:** 2"
+  },
+  {
+    "subject": "rom",
+    "task": 7,
+    "name": "forgot the verb",
+    "steps": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "solution": "Mergând spre casă, băiatul, vesel și mulțumit, a mers la o terasă și au băut ceai.",
+    "got": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "seconds": 0.002,
+    "raw": ""
+  },
+  {
+    "subject": "rom",
+    "task": 9,
+    "name": "no address",
+    "steps": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "solution": "Te felicităm cu medalia de bronz la Olimpiada de Chimie. Îți dorim succes și sănătate.",
+    "got": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "seconds": 2.09,
+    "raw": "TOTAL: 3\n\nStep 1 | 1 | Există formula de adresare (\"Te felicităm\") și cea de încheiere (\"Îți dorim succes și sănătate\").\nStep 2 | 1 | Este indicată ocazia: \"medalia de bronz la Olimpiada de Chimie\".\nStep 3 | 1 | Urarea este simplă, nu deosebită (doar urări generale de succes și sănătate).\nStep 4 | 1 | Textul este așezat corect în pagină."
+  },
+  {
+    "subject": "hist",
+    "task": 1,
+    "name": "all right",
+    "steps": [
+      1,
+      2
+    ],
+    "solution": "Deportările din Basarabia din 1949 (operațiunea „Sud”). Atunci puterea sovietică a dus într-o singură noapte în Siberia și Kazahstan peste 11 mii de familii, pe copertă se vede monumentul victimelor deportărilor.",
+    "got": [
+      1,
+      2
+    ],
+    "seconds": 2.165,
+    "raw": "TOTAL: 2\n\nStep 1 | 1 | Elevul a numit corect un eveniment istoric justificativ: deportările din Basarabia din 1949 (operațiunea „Sud”).\n\nStep 2 | 2 | Elevul a argumentat complet răspunsul, oferind detalii specifice (peste 11.000 de familii duse în Siberia și Kazahstan într-o singură noapte) și făcând referire la imaginea de pe copertă (monumentul victimelor deportărilor)."
+  },
+  {
+    "subject": "hist",
+    "task": 1,
+    "name": "no argument",
+    "steps": [
+      1,
+      0
+    ],
+    "solution": "Deportările din 1949.",
+    "got": [
+      1,
+      0
+    ],
+    "seconds": 2.382,
+    "raw": "TOTAL: 1\n\nStep 1 | 1 | Elevul a numit corect un eveniment istoric relevant (deportările din 1949), care justifică titlul cărții.\n\nStep 2 | 0 | Elevul nu a argumentat răspunsul – nu a oferit exemple, detalii sau dovezi care să explice de ce acest eveniment justifică titlul cărții."
+  },
+  {
+    "subject": "hist",
+    "task": 1,
+    "name": "wrong event",
+    "steps": [
+      0,
+      0
+    ],
+    "solution": "Proclamarea independenței Moldovei în 1991, pentru că oamenii au ieșit în piață.",
+    "got": [
+      0,
+      0
+    ],
+    "seconds": 2.185,
+    "raw": "TOTAL: 0\n\nStep 1 | 0 | Evenimentul numit (proclamarea independenței Moldovei în 1991) nu justifică titlul cărții „Deportările din Basarabia, 1940-1941, 1944-1956”, care se referă la deportări în perioada sovietică, nu la independență.\n\nStep 2 | 0 | Nu există argumentare relevantă pentru titlu; răspunsul este incorect și nu conține argumente sau exemple legate de deportări."
+  },
+  {
+    "subject": "hist",
+    "task": 2,
+    "name": "partial argument",
+    "steps": [
+      1,
+      1
+    ],
+    "solution": "Economia țărilor s-a refăcut după război, pentru că li s-au dat bani.",
+    "got": [
+      1,
+      1
+    ],
+    "seconds": 9.293,
+    "raw": "**Prelucrare:**\n\n1. **Verificarea soluției elevului:**\n   - Elevul a scris: \"Economia țărilor s-a refăcut după război, pentru că li s-au dat bani.\"\n   - Aceasta este o propoziție unică.\n\n2. **Evaluare conform baremului:**\n   - **Pasul 1 (Determinarea consecinței):** Elevul a identificat o consecință corectă a Planului Marshall – refacerea economiei. Deși formularea este simplă, este corectă și suficientă pentru a primi punctajul maxim al acestui pas.\n     - **Punctaj Step 1:** 1 punct\n     - **Comentariu:** Elevul a identificat corect o consecință a Planului Marshall (refacerea economiei).\n\n   - **Pasul 2 (Argumentarea răspunsului):** Elevul a oferit o explicație simplă (\"pentru că li s-au dat bani\"), care constituie un argument de bază, dar nu este completă în sensul baremului (nu oferă exemple din sursă sau detalii suplimentare despre cum banii au fost folosiți, impactul asupra producției, nivelului de trai etc.). Este o argumentare parțială.\n     - **Punctaj Step 2:** 1 punct\n     - **Comentariu:** Elevul a oferit un argument de bază (finanțarea externă), dar argumentarea este parțială, lipsind exemplele și detaliile specifice cerute de barem.\n\n**Tabelul de notare:**\n\n| Step | Puncte | Comentariu în Română |\n| :-- | :----: | :------------------- |\n| Step 1 | 1 | Elevul a identificat corect o consecință a Planului Marshall (refacerea economiei). |\n| Step 2 | 1 | Elevul a oferit un argument de bază (finanțarea externă), dar argumentarea este parțială, lipsind exemplele și detaliile specifice. |\n| **TOTAL** | **2** | |\n\n**Notă:** Elevul a primit 2 din 3 puncte posibile. Pentru a obține punctajul maxim, ar fi trebuit să ofere exemple concrete din sursă (de exemplu, creșterea producției industriale în Germania de Vest sau îmbunătățirea nivelului de trai în Franța) sau să detalieze cum banii au contribuit la refacerea economică."
+  },
+  {
+    "subject": "hist",
+    "task": 6,
+    "name": "all right",
+    "steps": [
+      2
+    ],
+    "solution": "Tratatul este o înțelegere scrisă între state, în care sunt scrise drepturile și obligațiile lor.",
+    "got": [
+      2
+    ],
+    "seconds": 1.501,
+    "raw": "TOTAL: 2\n\nStep 1 | 2 | Răspunsul explică corect termenul „tratat” ca fiind o înțelegere scrisă între state, în care sunt stabilite drepturile și obligațiile părților, conform cerinței schemei de notare."
+  },
+  {
+    "subject": "hist",
+    "task": 7,
+    "name": "one is wrong",
+    "steps": [
+      1,
+      0
+    ],
+    "solution": "1. Tratatul de la Trianon cu Ungaria\n2. Tratatul de la Versailles cu Germania",
+    "got": [
+      1,
+      0
+    ],
+    "seconds": 5.058,
+    "raw": "Step 1 | 1 | Tratatul de la Trianon cu Ungaria este corect, recunoscând unirea de la Alba-Iulia.\nStep 2 | 0 | Tratatul de la Versailles cu Germania nu este un tratat care să recunoască Marea Unire în cadrul Conferinței de pace de la Paris (1919-1920)."
+  },
+  {
+    "subject": "hist",
+    "task": 8,
+    "name": "second not explained",
+    "steps": [
+      2,
+      1
+    ],
+    "solution": "1. Să obțină recunoașterea internațională a Unirii din 1918, pentru ca alte țări să accepte că Basarabia, Bucovina și Transilvania sunt parte a României.\n2. Să stabilească granițele.",
+    "got": [
+      2,
+      2
+    ],
+    "seconds": 3.745,
+    "raw": "**Evaluare conform schemei oficiale:**\n\n**TOTAL:** 4 puncte\n\n| Etapă | Puncte acordate | Comentariu |\n|-------|----------------|------------|\n| Step 1 | 2 puncte | Punctaj maxim: obiectivul este numit corect (\"obținerea recunoașterii internaționale a Unirii din 1918\") și este explicat clar (\"pentru ca alte țări să accepte că Basarabia, Bucovina și Transilvania sunt parte a României\"). |\n| Step 2 | 2 puncte | Punctaj maxim: obiectivul este numit corect (\"stabilirea granițelor\") și este în concordanță cu cerințele surselor (stabilirea granițelor României Mari și recunoașterea lor internațională). |\n\n**Comentariu general:** Elevul a formulat cele două obiective cerute și le-a explicat corespunzător, conform surselor și schemei de notare."
+  },
+  {
+    "subject": "hist",
+    "task": 10,
+    "name": "one argument",
+    "steps": [
+      1,
+      2,
+      0
+    ],
+    "solution": "Ion Brătianu. El a condus delegația română la Conferința de pace de la Paris și a cerut recunoașterea granițelor promise prin tratatul din 1916.",
+    "got": [
+      1,
+      2,
+      0
+    ],
+    "seconds": 2.105,
+    "raw": "TOTAL | 3 | \nStep 1 | 1 | Personalitatea numită este Ion Brătianu.  \nStep 2 | 2 | Primul argument este complet: menționarea conducerii delegației române la Conferința de pace de la Paris și cererea recunoașterii granițelor conform tratatului din 1916, cu referire la material.  \nStep 3 | 0 | Al doilea argument nu a fost formulat."
+  },
+  {
+    "subject": "hist",
+    "task": 10,
+    "name": "wrong person",
+    "steps": [
+      0,
+      0,
+      0
+    ],
+    "solution": "Stalin. El era puternic. El a câștigat războiul.",
+    "got": [
+      1,
+      0,
+      0
+    ],
+    "seconds": 2.879,
+    "raw": "TOTAL | 1 | 0 | 0\n\nStep 1 | 1 | Personalitatea numită nu corespunde cerinței (Stalin nu a contribuit la recunoașterea Marii Uniri sau consolidarea prestigiului internațional al României). Răspunsul este incorect din punct de vedere istoric.\n\nStep 2 | 0 | Lipsa argumentului corect. Răspunsul nu conține un argument valid bazat pe materialele propuse sau pe cunoștințele istorice.\n\nStep 3 | 0 | Lipsa argumentului corect. Nu există un al doilea argument conform cerinței."
+  },
+  {
+    "subject": "hist",
+    "task": 5,
+    "name": "all right",
+    "steps": [
+      1
+    ],
+    "solution": "Conferința de pace de la Paris",
+    "got": [
+      1
+    ],
+    "seconds": 2.503,
+    "raw": "TOTAL: 1\n\nStep 1 | 1 | Pupilul a identificat corect evenimentul istoric: Conferința de pace de la Paris, în cadrul căreia a fost recunoscută Unirea Basarabiei cu România (prin Tratatul de la Paris din 28 octombrie 1920)."
+  },
+  {
+    "subject": "rom",
+    "task": 5,
+    "name": "two sentences of three",
+    "steps": [
+      1,
+      1,
+      0
+    ],
+    "solution": "Proprietarul este bun, pentru că a plătit mai mult. El este un tată iubitor, fiindcă s-a speriat pentru copii.",
+    "got": [
+      1,
+      1,
+      0
+    ],
+    "seconds": 5.197,
+    "raw": "TOTAL | 2\n\nStep 1 | 1 | Primul enunț este logic și argumentat: \"Proprietarul este bun, pentru că a plătit mai mult.\"\nStep 2 | 1 | Al doilea enunț este logic și argumentat: \"El este un tată iubitor, fiindcă s-a speriat pentru copii.\"\nStep 3 | 0 | Nu există un al treilea enunț în răspunsul elevului."
+  },
+  {
+    "subject": "rom",
+    "task": 5,
+    "name": "no arguments",
+    "steps": [
+      0,
+      0,
+      0
+    ],
+    "solution": "Proprietarul are o barcă. Barca este roșie. El are copii.",
+    "got": [
+      0,
+      0,
+      0
+    ],
+    "seconds": 1.966,
+    "raw": "TOTAL | 0 | \nStep 1 | 0 | Enunțul nu este logic și nu argumentează nimic despre portretul moral al proprietarului bărcii.\nStep 2 | 0 | Enunțul nu este logic și nu argumentează nimic despre portretul moral al proprietarului bărcii.\nStep 3 | 0 | Enunțul nu este logic și nu argumentează nimic despre portretul moral al proprietarului bărcii."
+  },
+  {
+    "subject": "rom",
+    "task": 6,
+    "name": "all right",
+    "steps": [
+      1,
+      1
+    ],
+    "solution": "O faptă mică poate salva o viață. Oamenii buni sunt recunoscători pentru ajutor.",
+    "got": [
+      1,
+      1
+    ],
+    "seconds": 1.508,
+    "raw": "TOTAL: 2\n\nStep 1 | 1 | Prima concluzie este adecvată: \"O faptă mică poate salva o viață.\"\nStep 2 | 1 | A doua concluzie este adecvată: \"Oamenii buni sunt recunoscători pentru ajutor.\""
+  },
+  {
+    "subject": "rom",
+    "task": 10,
+    "name": "short essay",
+    "steps": [
+      1,
+      1,
+      1,
+      2,
+      0
+    ],
+    "solution": "Învățătura este pentru mine o lumină, pentru că ne ajută să înțelegem lumea. Bunica mea a învățat toată viața și toți o respectă. În concluzie, învățătura este o comoară care nu se pierde.",
+    "got": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "seconds": 5.741,
+    "raw": "**Verificarea răspunsului elevului:**\n\n1. **Învățătura este pentru mine o lumină, pentru că ne ajută să înțelegem lumea.** – Explică ce înseamnă învățătura pentru elev.\n2. **Bunica mea a învățat toată viața și toți o respectă.** – Argumentează cu un exemplu din viață.\n3. **În concluzie, învățătura este o comoară care nu se pierde.** – Formulează o concluzie.\n\n**Evaluare conform baremului:**\n\n| Etapă | Puncte | Comentariu în română |\n|-------|--------|----------------------|\n| Step 1 | 1 | Elevul explică ce înseamnă învățătura pentru el (o lumină care ajută la înțelegerea lumii). |\n| Step 2 | 1 | Elevul oferă un exemplu din viață (bunica sa, care a învățat toată viața și este respectată). |\n| Step 3 | 1 | Elevul formulează o concluzie clară, în acord cu afirmația dată. |\n| Step 4 | 1 | Textul este coerent, dar foarte scurt (doar 3 enunțuri din cele 8 cerute). Se acordă 1 punct pentru coerență parțială. |\n| Step 5 | 0 | Elevul a scris doar 3 enunțuri, nu 8. Nu se acordă puncte pentru volum. |\n\n**TOTAL:** 4 puncte"
+  },
+  {
+    "subject": "hist",
+    "task": 6,
+    "name": "off topic",
+    "steps": [
+      0
+    ],
+    "solution": "Tratatul este când doi oameni s-au certat.",
+    "got": [
+      0
+    ],
+    "seconds": 4.193,
+    "raw": "Step 1 | 0 | Răspunsul este incorect și nu explică termenul „tratat\". Elevul a dat o definiție greșită și neadecvată pentru un document internațional între state."
+  },
+  {
+    "subject": "hist",
+    "task": 8,
+    "name": "one aim",
+    "steps": [
+      2,
+      0
+    ],
+    "solution": "România voia ca marile puteri să recunoască Unirea din 1918, pentru că fără aceasta vecinii puteau contesta noile granițe.",
+    "got": [
+      2,
+      0
+    ],
+    "seconds": 3.636,
+    "raw": "**Step 1 Analysis:**\n- The pupil correctly identifies an objective: \"recunoașterea internațională a Unirii din 1918\".\n- The pupil also provides an explanation: \"pentru că fără aceasta vecinii puteau contesta noile granițe\".\n- This meets the criteria for full points (2 p.).\n\n**Step 2 Analysis:**\n- The pupil did not provide a second objective or any additional explanation.\n- Only one objective was mentioned, so no points can be awarded for a second objective.\n\n**Marking Table:**\n\n| Step | Points | Comment in Romanian |\n|------|--------|----------------------|\n| Step 1 | 2 | Obiectivul este numit corect și explicat adecvat. |\n| Step 2 | 0 | Nu a fost formulat un al doilea obiectiv. |\n\n**TOTAL:** 2 p."
+  },
+  {
+    "subject": "hist",
+    "task": 7,
+    "name": "all right",
+    "steps": [
+      1,
+      1
+    ],
+    "solution": "Tratatul de la Saint-Germain cu Austria și cel de la Trianon cu Ungaria",
+    "got": [
+      1,
+      1
+    ],
+    "seconds": 1.523,
+    "raw": "TOTAL: 2\n\nStep 1 | 1 | Tratatul de la Saint-Germain cu Austria este corect numit.\nStep 2 | 1 | Tratatul de la Trianon cu Ungaria este corect numit."
+  }
+]

@@ -11,6 +11,7 @@
     "start": "next start",
     "seed": "node scripts/seed.ts",
     "eval:grade": "node --env-file=.env.local evals/grade.ts",
+    "eval:summary": "node evals/summary.ts",
     "books": "node scripts/books.ts",
     "eval:books": "node evals/books.ts",
     "eval:plan": "node evals/progress.ts",
