@@ -71,7 +71,6 @@ h2 { font-size: 21px; font-weight: 800; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: center; gap: 24px; padding: 16px 28px 16px 36px; background: rgb(234 248 223); border: 2px solid var(--leaf-edge); border-radius: 24px; }
 .hero > div { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .hero h1 { text-wrap: balance; }
-.hero p { font-size: 18px; color: #245a37; }
 .hero img { width: 100%; height: auto; }
 .find { display: flex; flex-direction: column; gap: 14px; }
 

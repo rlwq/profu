@@ -63,7 +63,7 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
         {left > 0 ? (
           <>
             <h1>{test ? "Grading your answer" : "Grading your answers"}</h1>
-            <p className="muted">{!test && `${tasks.length - left} of ${tasks.length} done. `}It usually takes less than a minute.</p>
+            <p className="muted">{test ? "Less than a minute" : `${tasks.length - left} of ${tasks.length} done`}</p>
           </>
         ) : failed.length > 0 ? (
           <>
@@ -74,7 +74,7 @@ export function AttemptResult({ id, tasks: initial, plan, test }: { id: string; 
         ) : (
           <>
             <h1>{total - lost} of {total} points</h1>
-            <p className="muted">{test && "Your plan is updated. "}{tasks.some((t) => !t.blanks) && "Graded by AI, it can make mistakes."}</p>
+            <p className="muted">{tasks.some((t) => !t.blanks) && "Graded by AI, it can make mistakes."}</p>
           </>
         )}
       </div>

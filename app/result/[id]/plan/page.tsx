@@ -19,7 +19,6 @@ export default async function AttemptPlan({ params }: PageProps<"/result/[id]/pl
       <main className="page">
         <div className="stack" style={{ gap: 8 }}>
           <h1>{lost ? `You could lose ${lost} of ${total} points` : `All ${total} points are yours`}</h1>
-          <p className="muted">{lost > 0 && "Tap a topic to work on it."}</p>
         </div>
         {steps.length > 0 && <Plan steps={steps} attempt={id} subject={subject} />}
       </main>

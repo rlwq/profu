@@ -29,19 +29,19 @@ export function Progress({ subject }: { subject: SubjectId }) {
         {plan ? (
           <>
             <h1>{plan.lost ? `You could lose ${plan.lost} of ${plan.total} points` : `All ${plan.total} points are yours`}</h1>
-            {plan.before !== plan.lost && <p className="muted">It was {plan.before} after the mock exam.</p>}
+            {plan.before !== plan.lost && <p className="muted">Was {plan.before}</p>}
           </>
         ) : (
           <>
-            <h1>{history.length ? "Your mock exam isn’t graded yet" : "Nothing here yet"}</h1>
-            <p className="muted">{history.length ? "Open it below and grading will continue." : "Your plan will appear after a mock exam."}</p>
+            <h1>{history.length ? "Not graded yet" : "No exams yet"}</h1>
+            {history.length > 0 && <p className="muted">Open the exam below to finish grading.</p>}
           </>
         )}
       </div>
       {plan && plan.steps.length > 0 && <Plan steps={plan.steps} attempt={plan.id} subject={subject} />}
       {history.length > 0 && (
         <section className="stack" style={{ gap: 14 }}>
-          <h2>What you’ve done</h2>
+          <h2>History</h2>
           <ul className="done">
             {history.map((a) => (
               <li key={a.id}>
@@ -53,7 +53,6 @@ export function Progress({ subject }: { subject: SubjectId }) {
         </section>
       )}
       {exam}
-      <p className="small muted">Saved only in this browser.</p>
     </main>
   );
 }

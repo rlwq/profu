@@ -67,7 +67,7 @@ export function ExamForm({ exam, tasks, parent, field, language }: { exam: strin
             <p><Rich>{t.text}</Rich></p>
             {t.image && <img src={`/tasks/${t.image}`} alt={t.caption ?? `Picture for task ${t.number}`} className="figure" />}
             {t.whole ? (
-              <p className="muted" lang="en">Nothing to write: mistakes are counted in all your answers.</p>
+              <p className="muted" lang="en">Counted across all your answers.</p>
             ) : t.blanks ? (
               <div className="blanks">
                 {t.blanks.map((label, i) => (
@@ -85,7 +85,7 @@ export function ExamForm({ exam, tasks, parent, field, language }: { exam: strin
         ))}
       </ol>
       <div className="stack" style={{ gap: 10, alignItems: "flex-start" }}>
-        {!parent && empty > 0 && <p className="small muted">No answer: {empty} of {own.length}. That’s 0 points for them.</p>}
+        {!parent && empty > 0 && <p className="small muted">No answer: {empty} of {own.length}.</p>}
         <button className="button" disabled={sending || empty === own.length}>{sending ? "Sending…" : parent ? "Check" : "Finish and see the result"}</button>
         {error && <p role="alert" className="bad">{error}</p>}
       </div>

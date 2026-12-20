@@ -70,16 +70,14 @@ export function Start({ initial, topic, attempt, test }: { initial: SubjectId; t
           <main className="start">
             <section className="hero">
               <div>
-                <h1>Ready for the exam?</h1>
-                <p>See which topics could cost you points.</p>
+                <h1>{info.name}, grade 9</h1>
                 <Link href={`/exam?subject=${subject}`} className="button">Take a mock exam →</Link>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/frog.webp" width={1320} height={820} alt="" />
             </section>
             <section className="find">
-              <h2>Search the textbook</h2>
-              <Composer key={subject} label="Your question" placeholder={`For example: ${info.example}`} onSend={(text) => send(newChat(), text)} />
+              <Composer key={subject} label="Search the textbook" placeholder={`Search the textbook: ${info.example}`} onSend={(text) => send(newChat(), text)} />
             </section>
           </main>
         )}
