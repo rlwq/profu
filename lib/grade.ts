@@ -34,7 +34,7 @@ const verdict = (task: GradeTask, solution: string) => {
 function fixLast(grade: Grade, task: GradeTask, solution: string): Grade {
   const last = grade.steps.at(-1), final = task.open ? undefined : checkFinal(task.answer, solution);
   // "Yes, it fits" can be a guess, so words alone do not earn the points.
-  const points = !last ? 0 : final === "wrong" ? Math.min(last.points, last.max - 1) : final === "right" && /\d/.test(task.answer) ? last.max : last.points;
+  const points = !last ? 0 : final === "wrong" ? 0 : final === "right" && /\d/.test(task.answer) ? last.max : last.points;
   if (!last || points === last.points) return grade;
   const steps = [...grade.steps.slice(0, -1), { ...last, points, why: final === "wrong" ? "Răspunsul final este greșit." : "" }];
   return { points: grade.points + points - last.points, steps };
@@ -47,7 +47,7 @@ Task: ${task.text}${context(task)}
 Marking scheme:
 ${task.open ? "Example of an answer" : "Right answer"}: ${task.answer}
 ${task.steps.map((s, i) => `Step ${i + 1} (${s.points} p.): ${s.text}${s.rule ? ` (${s.rule})` : ""}`).join("\n")}${task.note ? `\nNote: ${task.note}` : ""}
-${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points. The pupil types in a plain text box (for example d or D for Δ, sqrt for √, 3(-4) for 3·(-4)): accept plain-text notation and give full points for a step whose value is right, even if a later line makes a mistake."} Points are whole numbers only.
+${task.open ? "The example lists different possible answers separated by semicolons, one of them is enough. Another right answer gets full points too, and a wrong or off-topic one gets nothing. A short but right answer gets all the points of the step: do not ask for what is not in the task or the marking scheme. Give 0 for what the pupil did not write: if three things are needed and there is only one, the other two steps get 0, and the same thing never counts twice. Language mistakes do not cost points." : "Any right method gets full points. Plain-text keyboard math (d or D for Δ, sqrt for √, 3(-4) for 3·(-4)) is fine. Check the calculated value of each step against the marking scheme: give full points for steps obtained before the first mistake, and 0 for steps whose values are wrong because of an earlier mistake (no follow-through points for wrong numbers)."} Points are whole numbers only.
 
 Pupil's solution:
 ${solution.trim()}

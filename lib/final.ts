@@ -1,8 +1,17 @@
 // Compares the pupil's final answer with the right one, so that the model cannot miss a wrong number.
 // Says nothing when it is not sure, and then the model decides alone.
 
-/** What stands after the last "Răspuns". "Răspuns - 6" has a dash, "Răspuns: -6" a minus. */
-const finalOf = (solution: string) => solution.match(/[\s\S]*(?<!\p{L})r[ăa]spuns(?:ul)?(?!\p{L})\s*(?:[–—-]\s+)?[:.=]*\s*([\s\S]*)$/iu)?.[1];
+/** What stands after the last "Răspuns", or explicit roots x1=..., x2=... / S={...} when "Răspuns" was omitted. */
+function finalOf(solution: string, right: string): string | undefined {
+  const explicit = solution.match(/[\s\S]*(?<!\p{L})r[ăa]spuns(?:ul)?(?!\p{L})\s*(?:[–—-]\s+)?[:.=]*\s*([\s\S]*)$/iu)?.[1];
+  if (explicit?.trim()) return explicit;
+  if (right.includes("{")) {
+    const set = [...solution.matchAll(/\bS\s*=\s*(\{[^}]+\})/gi)].at(-1)?.[1];
+    if (set) return set;
+    const roots = [...solution.matchAll(/\bx_?[12₁₂]\s*=(?:[^\n=;]*=)*\s*([^\n;,]+)/gi)].map((m) => m[1].trim());
+    if (roots.length >= 2) return roots.slice(-2).join("; ");
+  }
+}
 
 const plain = (text: string) => text
   .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2")
@@ -25,7 +34,7 @@ const WORDS: [RegExp, RegExp][] = [
 ];
 
 export function checkFinal(right: string, solution: string): "right" | "wrong" | undefined {
-  const given = finalOf(solution);
+  const given = finalOf(solution, right);
   if (!given?.trim()) return;
   for (const [yes, no] of WORDS) {
     if (!yes.test(right)) continue;
